@@ -18,6 +18,9 @@
   <!-- JSZip + FileSaver for bulk ZIP export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <!-- QR Code Generator + jsPDF (A4 Print Sheet Export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <!-- Early theme detection — must run before CSS to prevent flash -->
   <script>(function(){try{if(localStorage.getItem('bpg-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})()</script>
@@ -34,6 +37,9 @@
 
     <!-- Brand / Logo -->
     <div class="brand">
+      <button type="button" class="btn-header-icon mobile-drawer-btn" id="btnToggleLeftSidebar" title="Elements &amp; Layers" aria-label="Toggle left panel">
+        <i data-lucide="panel-left"></i>
+      </button>
       <div class="logo-icon"><i data-lucide="layers"></i></div>
       <div class="brand-text">
         <h1>Bulk Poster Generator</h1>
@@ -41,42 +47,53 @@
       </div>
     </div>
 
-    <!-- Step Wizard (visual guide) -->
-    <nav class="step-wizard" aria-label="Workflow steps">
-      <div class="step-item" data-step="1">
+    <!-- Step Wizard (interactive workflow guide) -->
+    <nav class="step-wizard" id="stepWizard" aria-label="Workflow steps">
+      <button type="button" class="step-item" data-step="1" title="ជំហានទី ១៖ Upload រូបភាពផ្ទៃខាងក្រោយ (Template)">
         <div class="step-circle"><i data-lucide="image"></i></div>
         <span class="step-label">Template</span>
-      </div>
+      </button>
       <div class="step-line"></div>
-      <div class="step-item" data-step="2">
+      <button type="button" class="step-item" data-step="2" title="ជំហានទី ២៖ បញ្ចូលទិន្នន័យ Excel / CSV">
         <div class="step-circle"><i data-lucide="file-spreadsheet"></i></div>
         <span class="step-label">Import Data</span>
-      </div>
+      </button>
       <div class="step-line"></div>
-      <div class="step-item" data-step="3">
+      <button type="button" class="step-item" data-step="3" title="ជំហានទី ៣៖ រចនា និងតម្រូវទីតាំងលើ Poster">
         <div class="step-circle"><i data-lucide="edit-3"></i></div>
         <span class="step-label">Design</span>
-      </div>
+      </button>
       <div class="step-line"></div>
-      <div class="step-item" data-step="4">
+      <button type="button" class="step-item" data-step="4" title="ជំហានទី ៤៖ Export Posters (PNG / JPG / ZIP)">
         <div class="step-circle"><i data-lucide="download-cloud"></i></div>
         <span class="step-label">Export</span>
-      </div>
+      </button>
     </nav>
 
     <!-- Header Right Actions -->
     <div class="header-right-actions">
-      <a href="#" class="btn-header-icon" title="Help &amp; Documentation">
+      <div class="history-btn-group" id="historyBtnGroup">
+        <button type="button" class="btn-header-icon btn-history" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
+          <i data-lucide="undo-2"></i>
+        </button>
+        <button type="button" class="btn-header-icon btn-history" id="btnRedo" title="Redo (Ctrl+Y)" disabled>
+          <i data-lucide="redo-2"></i>
+        </button>
+      </div>
+      <button type="button" class="btn-header-icon" id="btnOpenHelpModal" title="មគ្គុទ្ទេសក៍ប្រើប្រាស់ និង Keyboard Shortcuts">
         <i data-lucide="help-circle"></i>
         <span>Help</span>
-      </a>
-      <button class="btn-header-icon btn-theme-toggle" id="btnThemeToggle" title="Switch to Dark Mode">
+      </button>
+      <button type="button" class="btn-header-icon btn-theme-toggle" id="btnThemeToggle" title="Switch to Dark Mode">
         <i data-lucide="moon" id="themeIcon"></i>
         <span id="themeLabel">Dark</span>
       </button>
-      <button class="btn-header-icon btn-header-reset" id="btnClearState" title="Reset entire workspace — clears template, data, and design">
+      <button type="button" class="btn-header-icon btn-header-reset" id="btnClearState" title="Reset entire workspace — clears template, data, and design">
         <i data-lucide="rotate-ccw"></i>
         <span>Reset</span>
+      </button>
+      <button type="button" class="btn-header-icon mobile-drawer-btn" id="btnToggleRightSidebar" title="Properties Inspector" aria-label="Toggle right panel">
+        <i data-lucide="sliders-horizontal"></i>
       </button>
     </div>
   </header>
@@ -110,20 +127,34 @@
 
         <!-- Add Elements -->
         <div class="panel-section">
-          <p class="panel-label">ADD TO POSTER</p>
-          <div class="tool-buttons">
-            <button class="btn-tool" id="btnAddText">
+          <p class="panel-label">ADD TO DESIGN</p>
+          <div class="tool-buttons tool-buttons-grid" id="toolButtonsGrid">
+            <button type="button" class="btn-tool" id="btnAddText" title="បន្ថែមប្រអប់អក្សរ ឬ Merge Field">
               <span class="tool-icon-wrap"><i data-lucide="type"></i></span>
               <div class="tool-info">
                 <strong>Text Box</strong>
-                <span>Name, number, or custom text</span>
+                <span>អក្សរ / ឈ្មោះ</span>
               </div>
             </button>
-            <button class="btn-tool" id="btnAddPhotoFrame">
+            <button type="button" class="btn-tool" id="btnAddPhotoFrame" title="បន្ថែមរូបថត / Avatar / Logo">
               <span class="tool-icon-wrap"><i data-lucide="image-plus"></i></span>
               <div class="tool-info">
                 <strong>Photo Frame</strong>
-                <span>Circular avatar placeholder</span>
+                <span>រូបភាព / Logo</span>
+              </div>
+            </button>
+            <button type="button" class="btn-tool" id="btnAddQrCode" title="បន្ថែម QR Code ថេរ ឬភ្ជាប់តាមទិន្នន័យ Excel">
+              <span class="tool-icon-wrap"><i data-lucide="qr-code"></i></span>
+              <div class="tool-info">
+                <strong>QR Code</strong>
+                <span>លីង / Check-in</span>
+              </div>
+            </button>
+            <button type="button" class="btn-tool" id="btnAddShape" title="បន្ថែមប្រអប់រាង, Badge, ឬខ្សែបន្ទាត់">
+              <span class="tool-icon-wrap"><i data-lucide="shapes"></i></span>
+              <div class="tool-info">
+                <strong>Shape / Badge</strong>
+                <span>ប្រអប់ / ផ្លាក</span>
               </div>
             </button>
           </div>
@@ -131,12 +162,27 @@
 
         <!-- Filter Records -->
         <div class="panel-section" id="sidebarFilterSection">
-          <p class="panel-label">RECORDS</p>
+          <p class="panel-label">RECORDS FILTER</p>
           <div class="side-filter-group">
             <button class="btn-side-filter active" data-filter="all" id="btnSideFilterAll">
               <i data-lucide="users"></i>
-              <span class="filter-label">All Records</span>
+              <span class="filter-label">ទាំងអស់ (All)</span>
               <span class="badge" id="sideCountAll">0</span>
+            </button>
+            <button class="btn-side-filter" data-filter="selected" id="btnSideFilterSelected">
+              <i data-lucide="check-square"></i>
+              <span class="filter-label">បានជ្រើសរើស (Selected)</span>
+              <span class="badge" id="sideCountSelected">0</span>
+            </button>
+            <button class="btn-side-filter" data-filter="single" id="btnSideFilterSingle">
+              <i data-lucide="user"></i>
+              <span class="filter-label">សំបុត្រទោល (1)</span>
+              <span class="badge" id="sideCountSingle">0</span>
+            </button>
+            <button class="btn-side-filter" data-filter="multiple" id="btnSideFilterMultiple">
+              <i data-lucide="layers"></i>
+              <span class="filter-label">សំបុត្រច្រើន (2+)</span>
+              <span class="badge" id="sideCountMultiple">0</span>
             </button>
           </div>
         </div>
@@ -197,117 +243,322 @@
           <!-- Properties Form (shown when element is selected) -->
           <div id="elementProperties" class="properties-form hidden">
 
-            <!-- Text Content -->
-            <div class="form-group" id="textGroup">
-              <label for="propText">Text Content</label>
-              <textarea id="propText" rows="3" class="form-control" placeholder="Type text or click a merge field →"></textarea>
-              <small class="help-text">Go to the Data Fields tab to insert dynamic {{ merge }} fields.</small>
-            </div>
-
-            <!-- Font Family -->
-            <div class="form-group">
-              <label for="propFontFamily">Font Family</label>
-              <select id="propFontFamily" class="form-control font-select">
-                <optgroup label="🇰🇭 អក្សរខ្មែរ មូល / បុរាណ (Khmer Header & Decorative)">
-                  <option value="'Moul', 'Khmer OS Muol Light', 'Khmer OS Muol', 'Kh Muol', 'MoolBoran', serif" style="font-family:'Moul', serif;">Moul (មូល / មូលឡាយ)</option>
-                  <option value="'Moul Pali', 'Kh Muol Pali', serif" style="font-family:'Moul Pali', serif;">Moul Pali (មូលបាលី)</option>
-                  <option value="'Bayon', 'NiDA Bayon', display" style="font-family:'Bayon', display;">Bayon (បាយ័ន)</option>
-                  <option value="'Dangrek', display" style="font-family:'Dangrek', display;">Dangrek (ដងរែក)</option>
-                  <option value="'Koulen', 'Kh Koulen', display" style="font-family:'Koulen', display;">Koulen (កូលែន)</option>
-                  <option value="'Bokor', 'Khmer OS Bokor', display" style="font-family:'Bokor', display;">Bokor (បូកគោ)</option>
-                  <option value="'Angkor', 'NiDA Angkor', display" style="font-family:'Angkor', display;">Angkor (អង្គរ / NiDA Angkor)</option>
-                  <option value="'OdorMeanChey', display" style="font-family:'OdorMeanChey', display;">OdorMeanChey (ឧត្តរមានជ័យ)</option>
-                  <option value="'Preahvihear', 'Preah Vihear', sans-serif" style="font-family:'Preahvihear', sans-serif;">Preahvihear (ព្រះវិហារ)</option>
-                  <option value="'AKbalthom Kbach', 'AKbalthom KhmerGothic', sans-serif">AKbalthom Kbach / Basic</option>
-                </optgroup>
-
-                <optgroup label="🇰🇭 អក្សរខ្មែរ ធម្មតា / ទំនើប (Khmer Body & Standard)">
-                  <option value="'Battambang', 'Khmer OS Battambang', 'Kh Battambang', sans-serif" style="font-family:'Battambang', sans-serif;">Battambang (បាត់ដំបង)</option>
-                  <option value="'Siemreap', 'Khmer OS Siemreap', 'Kh Siemreap', '!Khmer OS Siemreap', sans-serif" style="font-family:'Siemreap', sans-serif;">Siemreap (សៀមរាប)</option>
-                  <option value="'Kantumruy Pro', 'Kantumruy', sans-serif" style="font-family:'Kantumruy Pro', sans-serif;">Kantumruy Pro (កន្តំរុយ)</option>
-                  <option value="'Hanuman', 'Khmer OS SBBIC Serif', serif" style="font-family:'Hanuman', serif;">Hanuman (ហនុមាន)</option>
-                  <option value="'Content', 'Khmer OS Content', 'Kh Content', sans-serif" style="font-family:'Content', sans-serif;">Content (មាតិកា)</option>
-                  <option value="'Koh Santepheap', sans-serif" style="font-family:'Koh Santepheap', sans-serif;">Koh Santepheap (កោះសន្តិភាព)</option>
-                  <option value="'Khmer OS', 'Khmer OS System', sans-serif">Khmer OS System (ខ្មែរ OS)</option>
-                  <option value="'DaunPenh', sans-serif">DaunPenh (ដូនពេញ)</option>
-                  <option value="'Nokora', sans-serif">Nokora (នគរ)</option>
-                  <option value="'Chantrea UI', 'Chantrea SR UI', sans-serif">Chantrea UI</option>
-                </optgroup>
-
-                <optgroup label="🇰🇭 អក្សរខ្មែរ ដៃ / គំនូរ (Khmer Cursive & Handwriting)">
-                  <option value="'Fasthand', 'Khmer OS Fasthand', 'Kh Fasthand', cursive" style="font-family:'Fasthand', cursive;">Fasthand (អក្សររហ័ស)</option>
-                  <option value="'Freehand', 'Khmer OS Freehand', 'Kh Freehand', cursive" style="font-family:'Freehand', cursive;">Freehand (អក្សរដៃសេរី)</option>
-                  <option value="'Chenla', 'NiDA Chenla', display">Chenla (ចេនឡា)</option>
-                  <option value="'AKbalthom HighSchool', 'AKbalthom Freehand', cursive">AKbalthom HighSchool</option>
-                </optgroup>
-
-                <optgroup label="🔤 English / Latin (PC System Fonts)">
-                  <option value="'Playfair Display', serif" style="font-family:'Playfair Display', serif;">Playfair Display (Editorial Serif)</option>
-                  <option value="'Inter', sans-serif" style="font-family:'Inter', sans-serif;">Inter (SaaS Modern)</option>
-                  <option value="Arial, sans-serif" style="font-family:Arial, sans-serif;">Arial</option>
-                  <option value="'Arial Black', sans-serif" style="font-family:'Arial Black', sans-serif;">Arial Black</option>
-                  <option value="'Times New Roman', serif" style="font-family:'Times New Roman', serif;">Times New Roman</option>
-                  <option value="Georgia, serif" style="font-family:Georgia, serif;">Georgia</option>
-                  <option value="Garamond, serif" style="font-family:Garamond, serif;">Garamond</option>
-                  <option value="Calibri, sans-serif" style="font-family:Calibri, sans-serif;">Calibri</option>
-                  <option value="Cambria, serif" style="font-family:Cambria, serif;">Cambria</option>
-                  <option value="Impact, sans-serif" style="font-family:Impact, sans-serif;">Impact</option>
-                  <option value="'Trebuchet MS', sans-serif" style="font-family:'Trebuchet MS', sans-serif;">Trebuchet MS</option>
-                  <option value="Verdana, sans-serif" style="font-family:Verdana, sans-serif;">Verdana</option>
-                  <option value="'Courier New', monospace" style="font-family:'Courier New', monospace;">Courier New (Monospace)</option>
-                </optgroup>
-              </select>
-            </div>
-
-            <!-- Font Size & Alignment -->
-            <div class="form-row">
-              <div class="form-group col-6">
-                <label for="propFontSize">Size (px)</label>
-                <input type="number" id="propFontSize" class="form-control" min="8" max="250" value="32" />
+            <!-- ══ TEXT-ONLY PROPERTIES ══ -->
+            <div id="textPropsSection" class="inspector-prop-group">
+              <!-- Text Content -->
+              <div class="form-group" id="textGroup">
+                <label for="propText">Text Content</label>
+                <textarea id="propText" rows="3" class="form-control" placeholder="វាយអត្ថបទ ឬចុចបញ្ចូល Merge Field (Enter ដើម្បីចុះជួរថ្មី)"></textarea>
+                <small class="help-text">អាចចុច Enter ចុះបន្ទាត់ ឬប្រើ Data Fields ដើម្បីដាក់ {{ merge }}។</small>
               </div>
-              <div class="form-group col-6">
-                <label for="propAlign">Alignment</label>
-                <select id="propAlign" class="form-control">
-                  <option value="center">Center</option>
-                  <option value="left">Left</option>
-                  <option value="right">Right</option>
+
+              <!-- Font Family -->
+              <div class="form-group">
+                <label for="propFontFamily">Font Family</label>
+                <select id="propFontFamily" class="form-control font-select">
+                  <optgroup label="🇰🇭 អក្សរខ្មែរ មូល / បុរាណ (Khmer Header &amp; Decorative)">
+                    <option value="'Moul', 'Khmer OS Muol Light', 'Khmer OS Muol', 'Kh Muol', 'MoolBoran', serif" style="font-family:'Moul', serif;">Moul (មូល / មូលឡាយ)</option>
+                    <option value="'Moulpali', 'Kh Muol Pali', serif" style="font-family:'Moulpali', serif;">Moulpali (មូលបាលី)</option>
+                    <option value="'Bayon', 'NiDA Bayon', sans-serif" style="font-family:'Bayon', sans-serif;">Bayon (បាយ័ន)</option>
+                    <option value="'Dangrek', sans-serif" style="font-family:'Dangrek', sans-serif;">Dangrek (ដងរែក)</option>
+                    <option value="'Koulen', 'Kh Koulen', sans-serif" style="font-family:'Koulen', sans-serif;">Koulen (កូលែន)</option>
+                    <option value="'Bokor', 'Khmer OS Bokor', serif" style="font-family:'Bokor', serif;">Bokor (បូកគោ)</option>
+                    <option value="'Angkor', 'NiDA Angkor', serif" style="font-family:'Angkor', serif;">Angkor (អង្គរ / NiDA Angkor)</option>
+                    <option value="'Odor Mean Chey', serif" style="font-family:'Odor Mean Chey', serif;">Odor Mean Chey (ឧត្តរមានជ័យ)</option>
+                    <option value="'Preahvihear', 'Preah Vihear', sans-serif" style="font-family:'Preahvihear', sans-serif;">Preahvihear (ព្រះវិហារ)</option>
+                    <option value="'AKbalthom Kbach', 'AKbalthom KhmerGothic', sans-serif">AKbalthom Kbach / Basic</option>
+                  </optgroup>
+
+                  <optgroup label="🇰🇭 អក្សរខ្មែរ ធម្មតា / ទំនើប (Khmer Body &amp; Standard)">
+                    <option value="'Battambang', 'Khmer OS Battambang', 'Kh Battambang', sans-serif" style="font-family:'Battambang', sans-serif;">Battambang (បាត់ដំបង)</option>
+                    <option value="'Siemreap', 'Khmer OS Siemreap', 'Kh Siemreap', '!Khmer OS Siemreap', sans-serif" style="font-family:'Siemreap', sans-serif;">Siemreap (សៀមរាប)</option>
+                    <option value="'Kantumruy Pro', 'Kantumruy', sans-serif" style="font-family:'Kantumruy Pro', sans-serif;">Kantumruy Pro (កន្តំរុយ)</option>
+                    <option value="'Hanuman', 'Khmer OS SBBIC Serif', serif" style="font-family:'Hanuman', serif;">Hanuman (ហនុមាន)</option>
+                    <option value="'Content', 'Khmer OS Content', 'Kh Content', sans-serif" style="font-family:'Content', sans-serif;">Content (មាតិកា)</option>
+                    <option value="'Koh Santepheap', sans-serif" style="font-family:'Koh Santepheap', sans-serif;">Koh Santepheap (កោះសន្តិភាព)</option>
+                    <option value="'Khmer OS', 'Khmer OS System', sans-serif">Khmer OS System (ខ្មែរ OS)</option>
+                    <option value="'DaunPenh', sans-serif">DaunPenh (ដូនពេញ)</option>
+                    <option value="'Nokora', sans-serif">Nokora (នគរ)</option>
+                    <option value="'Chantrea UI', 'Chantrea SR UI', sans-serif">Chantrea UI</option>
+                  </optgroup>
+
+                  <optgroup label="🇰🇭 អក្សរខ្មែរ ដៃ / គំនូរ (Khmer Cursive &amp; Handwriting)">
+                    <option value="'Fasthand', 'Khmer OS Fasthand', 'Kh Fasthand', cursive" style="font-family:'Fasthand', cursive;">Fasthand (អក្សររហ័ស)</option>
+                    <option value="'Freehand', 'Khmer OS Freehand', 'Kh Freehand', cursive" style="font-family:'Freehand', cursive;">Freehand (អក្សរដៃសេរី)</option>
+                    <option value="'Chenla', 'NiDA Chenla', sans-serif">Chenla (ចេនឡា)</option>
+                    <option value="'AKbalthom HighSchool', 'AKbalthom Freehand', cursive">AKbalthom HighSchool</option>
+                  </optgroup>
+
+                  <optgroup label="🔤 English / Latin (PC System Fonts)">
+                    <option value="'Playfair Display', serif" style="font-family:'Playfair Display', serif;">Playfair Display (Editorial Serif)</option>
+                    <option value="'Inter', sans-serif" style="font-family:'Inter', sans-serif;">Inter (SaaS Modern)</option>
+                    <option value="Arial, sans-serif" style="font-family:Arial, sans-serif;">Arial</option>
+                    <option value="'Arial Black', sans-serif" style="font-family:'Arial Black', sans-serif;">Arial Black</option>
+                    <option value="'Times New Roman', serif" style="font-family:'Times New Roman', serif;">Times New Roman</option>
+                    <option value="Georgia, serif" style="font-family:Georgia, serif;">Georgia</option>
+                    <option value="Garamond, serif" style="font-family:Garamond, serif;">Garamond</option>
+                    <option value="Calibri, sans-serif" style="font-family:Calibri, sans-serif;">Calibri</option>
+                    <option value="Cambria, serif" style="font-family:Cambria, serif;">Cambria</option>
+                    <option value="Impact, sans-serif" style="font-family:Impact, sans-serif;">Impact</option>
+                    <option value="'Trebuchet MS', sans-serif" style="font-family:'Trebuchet MS', sans-serif;">Trebuchet MS</option>
+                    <option value="Verdana, sans-serif" style="font-family:Verdana, sans-serif;">Verdana</option>
+                    <option value="'Courier New', monospace" style="font-family:'Courier New', monospace;">Courier New (Monospace)</option>
+                  </optgroup>
                 </select>
               </div>
-            </div>
 
-            <!-- Divider: Colors -->
-            <div class="prop-divider">Colors</div>
-
-            <div class="form-row">
-              <div class="form-group col-6">
-                <label for="propColor">Text Color</label>
-                <div class="color-picker-wrap">
-                  <input type="color" id="propColor" value="#5b360f" />
-                  <input type="text" id="propColorText" value="#5b360f" class="form-control" />
+              <!-- Font Size & Alignment -->
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propFontSize">Size (px)</label>
+                  <input type="number" id="propFontSize" class="form-control" min="8" max="250" value="32" />
+                </div>
+                <div class="form-group col-6">
+                  <label for="propAlign">Alignment</label>
+                  <select id="propAlign" class="form-control">
+                    <option value="center">Center</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
                 </div>
               </div>
-              <div class="form-group col-6">
-                <label for="propStrokeColor">Stroke Color</label>
-                <div class="color-picker-wrap">
-                  <input type="color" id="propStrokeColor" value="#ffffff" />
-                  <input type="text" id="propStrokeColorText" value="#ffffff" class="form-control" />
+
+              <!-- Weight & Line Height -->
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propFontWeight">Weight</label>
+                  <select id="propFontWeight" class="form-control">
+                    <option value="normal">Normal</option>
+                    <option value="bold">Bold</option>
+                  </select>
+                </div>
+                <div class="form-group col-6">
+                  <label for="propLineHeight">Line Height</label>
+                  <input type="number" id="propLineHeight" class="form-control" min="0.8" max="3" step="0.1" value="1.35" />
+                </div>
+              </div>
+
+              <!-- Smart Text Options -->
+              <div class="inspector-toggles">
+                <label class="inspector-checkbox" title="បង្រួមទំហំអក្សរស្វ័យប្រវត្តិ បើឈ្មោះវែងហួសប្រអប់">
+                  <input type="checkbox" id="propAutoFit" checked />
+                  <span>Auto-Fit តាមទំហំប្រអប់ (ការពារលៀន)</span>
+                </label>
+                <label class="inspector-checkbox" title="បំប្លែងលេខ 0-9 ទៅជាលេខខ្មែរ ០-៩ សម្រាប់តែប្រអប់នេះ">
+                  <input type="checkbox" id="propUseKhmerDigits" />
+                  <span>ប្រើលេខខ្មែរ (០-៩)</span>
+                </label>
+              </div>
+
+              <!-- Divider: Colors -->
+              <div class="prop-divider">Colors &amp; Effects</div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propColor">Text Color</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="propColor" value="#5b360f" />
+                    <input type="text" id="propColorText" value="#5b360f" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group col-6">
+                  <label for="propStrokeColor">Stroke Color</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="propStrokeColor" value="#ffffff" />
+                    <input type="text" id="propStrokeColorText" value="#ffffff" class="form-control" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propStrokeWidth">Stroke Width</label>
+                  <input type="number" id="propStrokeWidth" class="form-control" min="0" max="20" value="0" />
+                </div>
+                <div class="form-group col-6">
+                  <label for="propShadowBlur">Shadow Blur</label>
+                  <input type="number" id="propShadowBlur" class="form-control" min="0" max="40" value="0" />
                 </div>
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-group col-6">
-                <label for="propStrokeWidth">Stroke Width</label>
-                <input type="number" id="propStrokeWidth" class="form-control" min="0" max="20" value="0" />
+            <!-- ══ PHOTO FRAME-ONLY PROPERTIES ══ -->
+            <div id="photoPropsSection" class="inspector-prop-group hidden">
+              <div class="form-group">
+                <label>Static Photo / Logo (រូបថេរ ១ រូប)</label>
+                <div class="form-row">
+                  <label class="btn btn-secondary col-6" style="justify-content:center;">
+                    <i data-lucide="upload"></i> ជ្រើសរើសរូប
+                    <input type="file" id="photoSingleUploadInput" accept="image/*" style="display:none;" />
+                  </label>
+                  <button type="button" class="btn btn-secondary col-6" id="btnClearStaticPhoto" style="justify-content:center;">
+                    <i data-lucide="x"></i> ដករូបចេញ
+                  </button>
+                </div>
               </div>
-              <div class="form-group col-6">
-                <label for="propShadowBlur">Shadow Blur</label>
-                <input type="number" id="propShadowBlur" class="form-control" min="0" max="40" value="0" />
+
+              <div class="prop-divider">Dynamic Per-Record Photos</div>
+
+              <div class="form-group">
+                <label for="propPhotoColumn">ភ្ជាប់តាមជួរឈរ Excel (Match Column)</label>
+                <select id="propPhotoColumn" class="form-control">
+                  <option value="">— មិនភ្ជាប់ (ប្រើរូបថេរខាងលើ) —</option>
+                </select>
+                <small class="help-text">ដាក់ឈ្មោះរូបដូចឈ្មោះ ឬលេខ ID ក្នុង Excel (ឧ. `001.jpg` ឬ `សុខ_សាន្ត.png`) ឬដាក់ Image URL ក្នុង Excel។</small>
+              </div>
+
+              <div class="form-group">
+                <label class="btn btn-outline-navy" id="btnUploadBatchPhotosLabel">
+                  <i data-lucide="images"></i> <span>Upload រូបច្រើន (Batch)</span>
+                  <input type="file" id="photoBatchUploadInput" accept="image/*" multiple style="display:none;" />
+                </label>
+                <div class="photo-lib-status">
+                  <span id="photoLibraryCountBadge" class="badge">0 រូបក្នុងបណ្ណាល័យ</span>
+                  <button type="button" class="btn-link-clear hidden" id="btnClearPhotoLibrary">សម្អាតទាំងអស់</button>
+                </div>
+              </div>
+
+              <div class="prop-divider">Frame Style</div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propPhotoShape">Shape (រូបរាង)</label>
+                  <select id="propPhotoShape" class="form-control">
+                    <option value="circle">រង្វង់ (Circle)</option>
+                    <option value="rounded">ជ្រុងមូល (Rounded)</option>
+                    <option value="square">ការ៉េ (Square)</option>
+                  </select>
+                </div>
+                <div class="form-group col-6">
+                  <label for="propPhotoFit">Image Fit</label>
+                  <select id="propPhotoFit" class="form-control">
+                    <option value="cover">Fill / Crop (Portrait)</option>
+                    <option value="contain">Fit Whole (Logo)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propPhotoBorderColor">Border Color</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="propPhotoBorderColor" value="#d97706" />
+                    <input type="text" id="propPhotoBorderColorText" value="#d97706" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group col-6">
+                  <label for="propPhotoBorderWidth">Border (px)</label>
+                  <input type="number" id="propPhotoBorderWidth" class="form-control" min="0" max="30" value="4" />
+                </div>
+              </div>
+
+              <div class="inspector-toggles">
+                <label class="inspector-checkbox" title="មិនបង្ហាញស៊ុមទទេពេល Export ប្រសិនបើ Record នោះគ្មានរូបភាព">
+                  <input type="checkbox" id="propPhotoHideEmpty" checked />
+                  <span>លាក់ស៊ុមទទេពេល Export (Hide if empty)</span>
+                </label>
               </div>
             </div>
 
-            <!-- Divider: Position -->
-            <div class="prop-divider">Position</div>
+            <!-- ══ QR CODE-ONLY PROPERTIES ══ -->
+            <div id="qrPropsSection" class="inspector-prop-group hidden">
+              <div class="form-group">
+                <label for="propQrText">QR Data / Link / Merge Field</label>
+                <textarea id="propQrText" rows="2" class="form-control" placeholder="ឧ. https://verify.app/{{ ID }} ឬ {{ ឈ្មោះ }}"></textarea>
+                <small class="help-text">អាចចុច Data Fields ខាងឆ្វេង ដើម្បីបញ្ចូល {{ merge }} ចូលក្នុង QR តាមម្នាក់ៗ។</small>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propQrFgColor">QR Color</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="propQrFgColor" value="#1c1917" />
+                    <input type="text" id="propQrFgColorText" value="#1c1917" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group col-6">
+                  <label for="propQrBgColor">Background</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="propQrBgColor" value="#ffffff" />
+                    <input type="text" id="propQrBgColorText" value="#ffffff" class="form-control" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propQrPadding">Padding (px)</label>
+                  <input type="number" id="propQrPadding" class="form-control" min="0" max="40" value="8" />
+                </div>
+                <div class="form-group col-6">
+                  <label for="propQrEcLevel">Error Correction</label>
+                  <select id="propQrEcLevel" class="form-control">
+                    <option value="L">L (7% — តូច)</option>
+                    <option value="M" selected>M (15% — ស្ដង់ដារ)</option>
+                    <option value="Q">Q (25% — ខ្ពស់)</option>
+                    <option value="H">H (30% — ខ្ពស់បំផុត)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="inspector-toggles">
+                <label class="inspector-checkbox">
+                  <input type="checkbox" id="propQrTransparentBg" />
+                  <span>ផ្ទៃខាងក្រោយថ្លា (Transparent BG)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- ══ SHAPE / BADGE-ONLY PROPERTIES ══ -->
+            <div id="shapePropsSection" class="inspector-prop-group hidden">
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propShapeType">Shape Type</label>
+                  <select id="propShapeType" class="form-control">
+                    <option value="rounded">ជ្រុងមូល (Rounded)</option>
+                    <option value="pill">ផ្លាកមូលសងខាង (Pill)</option>
+                    <option value="rect">បួនជ្រុង (Rectangle)</option>
+                    <option value="circle">រង្វង់ / អេលីប (Circle)</option>
+                    <option value="line">ខ្សែបន្ទាត់ (Divider Line)</option>
+                  </select>
+                </div>
+                <div class="form-group col-6">
+                  <label for="propShapeRadius">Radius (px)</label>
+                  <input type="number" id="propShapeRadius" class="form-control" min="0" max="200" value="18" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propShapeFillColor">Fill Color</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="propShapeFillColor" value="#b45309" />
+                    <input type="text" id="propShapeFillColorText" value="#b45309" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group col-6">
+                  <label for="propShapeStrokeColor">Border Color</label>
+                  <div class="color-picker-wrap">
+                    <input type="color" id="propShapeStrokeColor" value="#78281f" />
+                    <input type="text" id="propShapeStrokeColorText" value="#78281f" class="form-control" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="propShapeOpacity">Opacity (%)</label>
+                  <input type="number" id="propShapeOpacity" class="form-control" min="0" max="100" value="100" />
+                </div>
+                <div class="form-group col-6">
+                  <label for="propShapeStrokeWidth">Border (px)</label>
+                  <input type="number" id="propShapeStrokeWidth" class="form-control" min="0" max="30" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Divider: Position & Size -->
+            <div class="prop-divider">Position &amp; Size</div>
 
             <div class="form-row">
               <div class="form-group col-6">
@@ -320,17 +571,34 @@
               </div>
             </div>
 
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="propW">Width (px)</label>
+                <input type="number" id="propW" class="form-control" min="20" max="4000" />
+              </div>
+              <div class="form-group col-6">
+                <label for="propH">Height (px)</label>
+                <input type="number" id="propH" class="form-control" min="20" max="4000" />
+              </div>
+            </div>
+
             <!-- Divider: Layer -->
-            <div class="prop-divider">Layer Order</div>
+            <div class="prop-divider">Layer &amp; Actions</div>
 
             <div class="property-actions">
-              <button class="btn btn-secondary col-6" id="btnBringForward">
+              <button type="button" class="btn btn-secondary col-6" id="btnBringForward" title="នាំឡើងលើ ១ ជាន់">
                 <i data-lucide="arrow-up"></i> Forward
               </button>
-              <button class="btn btn-secondary col-6" id="btnSendBackward">
+              <button type="button" class="btn btn-secondary col-6" id="btnSendBackward" title="ទម្លាក់ចុះក្រោម ១ ជាន់">
                 <i data-lucide="arrow-down"></i> Backward
               </button>
-              <button class="btn btn-danger col-12" id="btnDeleteElement">
+              <button type="button" class="btn btn-secondary col-6" id="btnDuplicateElement" title="ចម្លង Element នេះ (Ctrl+D)">
+                <i data-lucide="copy"></i> Duplicate
+              </button>
+              <button type="button" class="btn btn-secondary col-6" id="btnCenterH" title="ដាក់ឱ្យចំកណ្តាលផ្តេកនៃ Poster">
+                <i data-lucide="align-center-horizontal"></i> Center X
+              </button>
+              <button type="button" class="btn btn-danger col-12" id="btnDeleteElement" title="លុប Element នេះ (Delete)">
                 <i data-lucide="trash-2"></i> Delete Element
               </button>
             </div>
@@ -373,17 +641,17 @@
       <div class="record-filter-wrap">
         <i data-lucide="filter" class="filter-icon"></i>
         <select id="filterTicketType" class="select-input select-filter" title="Filter records">
-          <option value="all">🌐 ទិន្នន័យទាំងអស់ (All Records)</option>
-          <option value="selected">✅ ទិន្នន័យជ្រើសរើស (Selected Records)</option>
-          <option value="single">👤 សំបុត្រទោល (Single Ticket - 1)</option>
-          <option value="multiple">👥 សំបុត្រច្រើន (Multiple Tickets - 2+)</option>
+          <option value="all">🌐 ទាំងអស់</option>
+          <option value="selected">✅ ជ្រើសរើស</option>
+          <option value="single">👤 ទោល (1)</option>
+          <option value="multiple">👥 ច្រើន (2+)</option>
         </select>
         <span id="filteredCountBadge" class="badge-filter">0/0</span>
       </div>
 
-      <button class="btn-footer-pill" id="btnGroupDuplicateNames" title="Consolidate records with the same name into one poster">
+      <button class="btn-footer-pill" id="btnGroupDuplicateNames" title="បង្រួមឈ្មោះដូចគ្នាជា Poster តែមួយ (Group Duplicates)">
         <i data-lucide="combine"></i>
-        <span>Group Duplicates</span>
+        <span>Group</span>
       </button>
     </div>
 
@@ -422,24 +690,12 @@
         <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" style="display:none;" />
       </label>
 
-      <button class="btn btn-secondary" id="btnLoadSample">
-        <i data-lucide="sparkles"></i>
-        <span>Sample</span>
+      <button type="button" class="btn btn-secondary" id="btnOpenTemplatesModal" title="ពុម្ពគំរូស្រាប់ (វិញ្ញាបនបត្រ, ID Card, ធៀបអញ្ជើញ, ផលិតផល) និងគម្រោងដែលបានរក្សាទុក">
+        <i data-lucide="layout-template"></i>
+        <span>Templates</span>
       </button>
 
-      <!-- Filename Naming Customization Dropdown -->
-      <div class="footer-naming-select-wrap" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:var(--r-md);" title="ទម្រង់ឈ្មោះរូបភាព Download (Filename Format)">
-        <i data-lucide="file-text" style="width:14px;height:14px;color:var(--gold);"></i>
-        <span style="font-size:0.73rem;color:var(--text-muted);font-weight:500;">ឈ្មោះ៖</span>
-        <select id="exportFilenamePresetFooter" style="font-size:0.75rem;border:none;background:transparent;color:var(--text);font-weight:600;cursor:pointer;outline:none;">
-          <option value="name_only">👤 ឈ្មោះតែម្តង (Name Only)</option>
-          <option value="index_name" selected>🔢 លេខរៀង + ឈ្មោះ</option>
-          <option value="name_ticket">🎟️ ឈ្មោះ + សំបុត្រ</option>
-          <option value="custom">✏️ Custom Pattern...</option>
-        </select>
-      </div>
-
-      <button class="btn btn-primary" id="btnBatchExport">
+      <button class="btn btn-primary" id="btnBatchExport" title="ជំហានទី ៤ — កំណត់ឈ្មោះឯកសារ និង Export Posters">
         <i data-lucide="download-cloud"></i>
         <span>Export Posters</span>
       </button>
@@ -447,6 +703,12 @@
   </footer>
 
 </div><!-- /.app-container -->
+
+<!-- Mobile Drawer Backdrop -->
+<div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop hidden"></div>
+
+<!-- Toast Notifications -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
 
 <!-- ══════════════════════════════════════════════════════════
@@ -478,31 +740,69 @@
           <i data-lucide="search"></i>
           <input type="text" id="modalSearchInput" placeholder="Search by name, ticket number..." />
         </div>
-        <div class="selection-tools" style="display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:8px 12px;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border);flex-wrap:wrap;">
-          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;font-size:0.78rem;">
-            <input type="checkbox" id="modalMasterSelectAll" checked style="accent-color:var(--gold);width:15px;height:15px;">
-            <span>ជ្រើសរើសទាំងអស់ (Select All)</span>
+        <div class="selection-tools" id="dataSelectionTools">
+          <label class="selection-master-label">
+            <input type="checkbox" id="modalMasterSelectAll" checked>
+            <span>ជ្រើសរើសទាំងអស់</span>
           </label>
-          <div style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;">
-            <span style="font-size:0.73rem;color:var(--text-muted);">ជ្រើសរើសតាមលេខ/Range:</span>
-            <input type="text" id="quickSelectRangeInput" placeholder="ឧ. 1-10, 15, 20" style="padding:4px 8px;font-size:0.75rem;border:1px solid var(--border);border-radius:6px;width:130px;background:var(--surface);color:var(--charcoal);">
-            <button class="btn btn-secondary" id="btnApplyRangeSelect" style="padding:3px 8px;font-size:0.72rem;">ជ្រើសរើស</button>
+          <button type="button" class="btn btn-secondary btn-compact" id="btnAddDataRow" title="បន្ថែមជួរទិន្នន័យថ្មីផ្ទាល់ក្នុងតារាង">
+            <i data-lucide="plus"></i> បន្ថែមជួរ
+          </button>
+          <button type="button" class="btn btn-secondary btn-compact" id="btnAddDataColumn" title="បន្ថែមជួរឈរ (Column) ថ្មីសម្រាប់ Merge Field">
+            <i data-lucide="columns-3"></i> + Column
+          </button>
+          <button type="button" class="btn btn-secondary btn-compact" id="btnToggleQuickPaste" title="Copy-Paste ទិន្នន័យផ្ទាល់ពី Excel, Google Sheets ឬ Telegram">
+            <i data-lucide="clipboard-paste"></i> Paste Data
+          </button>
+          <div class="range-select-group">
+            <span class="range-select-label">ជួរ:</span>
+            <input type="text" id="quickSelectRangeInput" class="range-select-input" placeholder="ឧ. 1-10, 15">
+            <button type="button" class="btn btn-secondary btn-compact" id="btnApplyRangeSelect">ជ្រើស</button>
           </div>
-          <span id="selectedCountBadge" class="badge badge-single" style="font-size:0.72rem;padding:3px 8px;">ជ្រើសរើស 0 / 0</span>
+          <span id="selectedCountBadge" class="badge badge-single">ជ្រើសរើស 0 / 0</span>
+        </div>
+
+        <!-- Quick Paste Panel (Excel / Google Sheets / Telegram List) -->
+        <div id="quickPastePanel" class="quick-paste-panel hidden">
+          <div class="quick-paste-header">
+            <strong><i data-lucide="clipboard-paste"></i> បិទភ្ជាប់ទិន្នន័យផ្ទាល់ (Copy-Paste ពី Excel, Google Sheets, ឬបញ្ជីឈ្មោះ Telegram)</strong>
+            <button type="button" class="btn-link-clear" id="btnCloseQuickPaste">បិទ</button>
+          </div>
+          <textarea id="quickPasteTextarea" class="form-control" rows="5" placeholder="ឧទាហរណ៍ ១ (Copy ពី Excel/Sheets):
+ឈ្មោះ	តួនាទី	លេខកូដ
+សុខ សាន្ត	ប្រធានផ្នែក	EMP-001
+
+ឧទាហរណ៍ ២ (បញ្ជីឈ្មោះពី Telegram — ១ ជួរ ១ ឈ្មោះ):
+សុខ សាន្ត
+ចាន់ ដារ៉ា"></textarea>
+          <div class="quick-paste-footer">
+            <label class="qp-check">
+              <input type="checkbox" id="qpFirstRowHeader" checked />
+              <span>ជួរទី ១ ជាចំណងជើងជួរឈរ (Header)</span>
+            </label>
+            <select id="qpImportMode" class="naming-bar-select">
+              <option value="replace">ជំនួសទិន្នន័យចាស់ (Replace)</option>
+              <option value="append">បន្ថែមពីក្រោមទិន្នន័យចាស់ (Append)</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-compact" id="btnApplyQuickPaste">
+              <i data-lucide="check"></i> បញ្ចូលទិន្នន័យ
+            </button>
+          </div>
         </div>
 
         <!-- Custom Filename Option Bar inside Data Modal -->
-        <div class="naming-options-bar" style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px;background:var(--surface-2);border-radius:var(--r-md);border:1px solid var(--border);font-size:0.78rem;width:100%;">
-          <span style="font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px;"><i data-lucide="file-text" style="width:14px;height:14px;color:var(--gold);"></i> ឈ្មោះរូបភាព Download (Filename):</span>
-          <select id="exportFilenamePreset" style="padding:4px 8px;font-size:0.75rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--charcoal);font-weight:500;">
+        <div class="naming-options-bar" id="dataNamingBar">
+          <span class="naming-bar-label"><i data-lucide="file-text"></i> ឈ្មោះឯកសារ Download:</span>
+          <select id="exportFilenamePreset" class="naming-bar-select">
             <option value="name_only">👤 ឈ្មោះតែម្តង (ឧ. សុខ_សាន្ត.png)</option>
             <option value="index_name" selected>🔢 លេខរៀង + ឈ្មោះ (ឧ. poster_001_សុខ_សាន្ត.png)</option>
             <option value="name_ticket">🎟️ ឈ្មោះ + សំបុត្រ (ឧ. សុខ_សាន្ត_T001.png)</option>
             <option value="custom">✏️ Custom Pattern</option>
           </select>
-          <input type="text" id="exportFilenameCustomPattern" placeholder="ឧ. poster_{{ Index }}_{{ Name }}" style="display:none;padding:4px 8px;font-size:0.75rem;border:1px solid var(--border);border-radius:6px;width:220px;background:var(--surface);color:var(--charcoal);" value="poster_{{ Index }}_{{ Name }}">
+          <input type="text" id="exportFilenameCustomPattern" class="naming-bar-input" placeholder="ឧ. poster_{{ Index }}_{{ Name }}" value="poster_{{ Index }}_{{ Name }}">
         </div>
       </div>
+      <p class="data-edit-hint">💡 ចុចផ្ទាល់លើប្រអប់អក្សរណាមួយក្នុងតារាង ដើម្បីកែអក្ខរាវិរុទ្ធភ្លាមៗ (Auto-save)។</p>
       <div id="excelTableContainer" class="table-responsive">
         <p class="empty-hint" style="text-align:center;padding:32px;">No Excel data uploaded yet.</p>
       </div>
@@ -518,24 +818,256 @@
 
 
 <!-- ══════════════════════════════════════════════════════════
-     MODAL: Batch Export Progress
+     MODAL: Export Setup & Batch Progress
      ══════════════════════════════════════════════════════════ -->
 <div id="exportModal" class="modal-overlay hidden">
-  <div class="modal-card">
+  <div class="modal-card" id="exportModalCard">
     <div class="modal-header">
-      <h2><i data-lucide="package-check"></i> Generating &amp; Packaging Posters…</h2>
+      <h2 id="exportModalTitle"><i data-lucide="download-cloud"></i> Export Posters</h2>
+      <button type="button" class="modal-close" id="btnCloseExportModal" title="Close">&times;</button>
     </div>
-    <div class="modal-body text-center">
-      <div class="progress-spinner">
-        <i data-lucide="loader-2" class="spin"></i>
+
+    <!-- Step 1: Configuration & Preview -->
+    <div id="exportConfigStep">
+      <div class="modal-body">
+        <div class="export-summary-banner" id="exportSummaryBanner">
+          <i data-lucide="layers"></i>
+          <div>
+            <strong id="exportSummaryCount">0 Posters</strong>
+            <span id="exportSummaryScope">ត្រៀមរួចរាល់សម្រាប់ Export</span>
+          </div>
+        </div>
+
+        <div class="export-config-grid">
+          <div class="form-group">
+            <label for="exportFilenamePresetModal">ទម្រង់ឈ្មោះឯកសារ (Filename Format)</label>
+            <select id="exportFilenamePresetModal" class="form-control">
+              <option value="name_only">👤 ឈ្មោះតែម្តង (Name Only)</option>
+              <option value="index_name" selected>🔢 លេខរៀង + ឈ្មោះ (Index + Name)</option>
+              <option value="name_ticket">🎟️ ឈ្មោះ + លេខសំបុត្រ (Name + Ticket)</option>
+              <option value="custom">✏️ Custom Pattern...</option>
+            </select>
+          </div>
+
+          <div class="form-group hidden" id="exportCustomPatternWrap">
+            <label for="exportFilenameCustomPatternModal">Custom Pattern (ប្រើ {{ Index }}, {{ Name }}, {{ Ticket }}, ឬឈ្មោះ Column)</label>
+            <input type="text" id="exportFilenameCustomPatternModal" class="form-control" value="poster_{{ Index }}_{{ Name }}" placeholder="ឧ. poster_{{ Index }}_{{ Name }}" />
+          </div>
+
+          <div class="export-preview-chip">
+            <span class="preview-chip-label">ឧទាហរណ៍ឈ្មោះឯកសារទី ១៖</span>
+            <code id="exportFilenamePreview">poster_001.png</code>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="exportFormatSelect">ប្រភេទឯកសារ (Format)</label>
+              <select id="exportFormatSelect" class="form-control">
+                <option value="png">PNG (រូបភាពច្បាស់បំផុត)</option>
+                <option value="jpeg">JPG (ទំហំតូច ងាយផ្ញើ Telegram)</option>
+                <option value="pdf_a4">🖨️ PDF សម្រាប់ព្រីន A4 (Print Sheet)</option>
+              </select>
+            </div>
+            <div class="form-group col-6" id="exportPackageGroup">
+              <label for="exportPackageSelect">វិធីទាញយក (Download)</label>
+              <select id="exportPackageSelect" class="form-control">
+                <option value="zip">ZIP Archive (ណែនាំ — មិនជាប់ Block)</option>
+                <option value="individual">រូបភាពដាច់ៗគ្នា (Individual)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- A4 PDF Print Sheet Settings (shown when Format = pdf_a4) -->
+          <div id="exportPdfOptions" class="export-pdf-options hidden">
+            <div class="export-pdf-title"><i data-lucide="printer"></i> ការកំណត់ក្រដាសព្រីន A4 (210 × 297 mm)</div>
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="exportPdfPerPage">ចំនួនសន្លឹកក្នុង ១ ទំព័រ A4</label>
+                <select id="exportPdfPerPage" class="form-control">
+                  <option value="1">1 ក្នុង ១ ទំព័រ (វិញ្ញាបនបត្រ / Poster ពេញ)</option>
+                  <option value="2">2 ក្នុង ១ ទំព័រ (ពាក់កណ្តាល A4)</option>
+                  <option value="4">4 ក្នុង ១ ទំព័រ (2×2 — ធៀបអញ្ជើញ)</option>
+                  <option value="6">6 ក្នុង ១ ទំព័រ (2×3 — ប័ណ្ណកម្មវិធី)</option>
+                  <option value="8">8 ក្នុង ១ ទំព័រ (2×4 — Name Tag)</option>
+                  <option value="9">9 ក្នុង ១ ទំព័រ (3×3 — ID Card / កាត)</option>
+                  <option value="10">10 ក្នុង ១ ទំព័រ (2×5 — នាមប័ណ្ណ / ឆ្នោត)</option>
+                </select>
+              </div>
+              <div class="form-group col-6">
+                <label for="exportPdfOrientation">ទិសក្រដាស A4</label>
+                <select id="exportPdfOrientation" class="form-control">
+                  <option value="auto">Auto (ជ្រើសតាមរាង Poster)</option>
+                  <option value="portrait">បញ្ឈរ (Portrait A4)</option>
+                  <option value="landscape">ផ្ដេក (Landscape A4)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="exportPdfMargin">គែមក្រដាស Margin (mm)</label>
+                <input type="number" id="exportPdfMargin" class="form-control" min="0" max="25" value="8" />
+              </div>
+              <div class="form-group col-6">
+                <label for="exportPdfGap">គម្លាតរវាងសន្លឹក Gap (mm)</label>
+                <input type="number" id="exportPdfGap" class="form-control" min="0" max="20" value="4" />
+              </div>
+            </div>
+            <label class="pdf-crop-check">
+              <input type="checkbox" id="exportPdfCutMarks" checked />
+              <span>គូសបន្ទាត់កាត់ជ្រុង (Crop / Cut Marks) ងាយស្រួលកាត់ក្រដាស</span>
+            </label>
+          </div>
+        </div>
       </div>
-      <p id="exportStatusText" class="export-status-text">Preparing poster 1 / 100…</p>
-      <div class="progress-bar-container">
-        <div id="exportProgressBar" class="progress-bar" style="width: 0%;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelExportConfig">បោះបង់</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmExport">
+          <i data-lucide="download-cloud"></i> ចាប់ផ្តើម Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Live Rendering Progress -->
+    <div id="exportProgressStep" class="hidden">
+      <div class="modal-body text-center">
+        <div class="progress-spinner">
+          <i data-lucide="loader-2" class="spin"></i>
+        </div>
+        <p id="exportStatusText" class="export-status-text">Preparing poster 1 / 100…</p>
+        <div class="progress-bar-container">
+          <div id="exportProgressBar" class="progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelExport">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL: Starter Templates & Saved Projects Library
+     ══════════════════════════════════════════════════════════ -->
+<div id="templatesModal" class="modal-overlay hidden">
+  <div class="modal-card modal-large" id="templatesModalCard">
+    <div class="modal-header">
+      <h2><i data-lucide="layout-template"></i> ពុម្ពគំរូស្រាប់ &amp; គម្រោងរបស់អ្នក (Templates &amp; Projects)</h2>
+      <button type="button" class="modal-close" id="btnCloseTemplatesModal" title="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="tpl-tabs-bar">
+        <div class="filter-tabs" id="tplModalTabs">
+          <button type="button" class="filter-tab active" data-tpl-tab="starters">✨ ពុម្ពគំរូស្រាប់ (5 Templates)</button>
+          <button type="button" class="filter-tab" data-tpl-tab="projects">💾 គម្រោងបានរក្សាទុក (<span id="savedProjectsCount">0</span>)</button>
+          <button type="button" class="filter-tab" data-tpl-tab="blank">📄 បង្កើតផ្ទាំងទទេ (Blank Canvas)</button>
+        </div>
+        <div class="tpl-io-actions">
+          <button type="button" class="btn btn-secondary btn-compact" id="btnExportProjectJson" title="រក្សាទុក Project ទាំងមូលជា File (.bpg.json) ដើម្បីចែករំលែក">
+            <i data-lucide="download"></i> Backup File
+          </button>
+          <label class="btn btn-secondary btn-compact" title="បើក File Project (.bpg.json) ដែលបាន Backup ទុក">
+            <i data-lucide="upload"></i> Restore File
+            <input type="file" id="importProjectJsonInput" accept=".json,.bpg.json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab 1: Starter Templates Gallery -->
+      <div id="tplTabStarters" class="tpl-tab-pane">
+        <p class="tpl-hint">ជ្រើសរើសពុម្ពគំរូណាមួយខាងក្រោមដើម្បីចាប់ផ្តើមភ្លាមៗ (មានដាក់ទិន្នន័យគំរូ, QR Code និង Layout រួចជាស្រេច)៖</p>
+        <div class="starter-grid" id="starterTemplatesGrid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Tab 2: My Saved Projects Library -->
+      <div id="tplTabProjects" class="tpl-tab-pane hidden">
+        <div class="save-project-bar">
+          <input type="text" id="saveProjectNameInput" class="form-control" placeholder="ដាក់ឈ្មោះគម្រោងបច្ចុប្បន្ន (ឧ. វិញ្ញាបនបត្រជំនាន់ទី ៥)..." />
+          <button type="button" class="btn btn-primary" id="btnSaveCurrentProject">
+            <i data-lucide="save"></i> រក្សាទុកគម្រោងនេះ
+          </button>
+        </div>
+        <div id="savedProjectsGrid" class="saved-projects-grid">
+          <p class="empty-hint" style="text-align:center;padding:28px;">មិនទាន់មានគម្រោងរក្សាទុកទេ — វាយឈ្មោះខាងលើរួចចុច "រក្សាទុកគម្រោងនេះ"។</p>
+        </div>
+      </div>
+
+      <!-- Tab 3: Custom Blank Canvas Creator -->
+      <div id="tplTabBlank" class="tpl-tab-pane hidden">
+        <p class="tpl-hint">បង្កើតផ្ទាំងរចនាទទេតាមខ្នាតស្ដង់ដារ ឬកំណត់ទំហំខ្លួនឯង (មិនចាំបាច់មានរូប Template ជាមុនទេ)៖</p>
+        <div class="blank-presets-grid" id="blankPresetsGrid">
+          <button type="button" class="blank-preset-btn active" data-w="1600" data-h="1131"><strong>A4 ផ្ដេក (Landscape)</strong><span>1600 × 1131 px • វិញ្ញាបនបត្រ</span></button>
+          <button type="button" class="blank-preset-btn" data-w="1131" data-h="1600"><strong>A4 បញ្ឈរ (Portrait)</strong><span>1131 × 1600 px • លិខិត / Poster</span></button>
+          <button type="button" class="blank-preset-btn" data-w="638" data-h="1011"><strong>ID Card / កាតបុគ្គលិក</strong><span>638 × 1011 px • CR80 បញ្ឈរ</span></button>
+          <button type="button" class="blank-preset-btn" data-w="1080" data-h="1080"><strong>Square (1:1)</strong><span>1080 × 1080 px • Facebook / ផលិតផល</span></button>
+          <button type="button" class="blank-preset-btn" data-w="1200" data-h="630"><strong>Banner / ធៀប (16:9)</strong><span>1200 × 630 px • ធៀប / សំបុត្រ</span></button>
+          <button type="button" class="blank-preset-btn" data-w="1050" data-h="600"><strong>Business Card</strong><span>1050 × 600 px • នាមប័ណ្ណ</span></button>
+        </div>
+        <div class="blank-custom-row">
+          <div class="form-group">
+            <label for="blankWidthInput">Width (px)</label>
+            <input type="number" id="blankWidthInput" class="form-control" min="200" max="4000" value="1600" />
+          </div>
+          <div class="form-group">
+            <label for="blankHeightInput">Height (px)</label>
+            <input type="number" id="blankHeightInput" class="form-control" min="200" max="4000" value="1131" />
+          </div>
+          <div class="form-group">
+            <label for="blankBgColorInput">Background Color</label>
+            <div class="color-picker-wrap">
+              <input type="color" id="blankBgColorInput" value="#ffffff" />
+              <input type="text" id="blankBgColorText" class="form-control" value="#ffffff" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnCreateBlankCanvas" style="align-self:flex-end;">
+            <i data-lucide="file-plus"></i> បង្កើតផ្ទាំងថ្មី
+          </button>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-secondary" id="btnCancelExport">Cancel</button>
+      <button type="button" class="btn btn-secondary" id="btnCloseTemplatesModal2">បិទ</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL: Help & Keyboard Shortcuts
+     ══════════════════════════════════════════════════════════ -->
+<div id="helpModal" class="modal-overlay hidden">
+  <div class="modal-card" id="helpModalCard">
+    <div class="modal-header">
+      <h2><i data-lucide="help-circle"></i> មគ្គុទ្ទេសក៍ប្រើប្រាស់ (Quick Guide)</h2>
+      <button type="button" class="modal-close" id="btnCloseHelpModal" title="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="help-section">
+        <h4>៤ ជំហានងាយៗដើម្បីបង្កើត Poster / វិញ្ញាបនបត្រ / កាត ID ជាកញ្ចប់</h4>
+        <ol class="help-steps-list">
+          <li><strong>Templates ឬ Upload៖</strong> ចុច <em>Templates</em> ដើម្បីរើសពុម្ពគំរូស្រាប់ (វិញ្ញាបនបត្រ, ID Card, ធៀបអញ្ជើញ, ផលិតផល) ឬរក្សាទុក/បើកគម្រោងច្រើន — ឬចុច <em>Template</em> ដើម្បី Upload រូបផ្ទាល់ខ្លួន។</li>
+          <li><strong>Import ឬ Paste Data៖</strong> Upload ឯកសារ Excel/CSV ឬចូល <em>View All Records → Paste Data</em> ដើម្បី Copy-Paste ផ្ទាល់ពី Excel / Google Sheets / បញ្ជីឈ្មោះ Telegram។</li>
+          <li><strong>Design៖</strong> បន្ថែម <em>Text Box</em> (Auto-Fit), <em>Photo Frame</em> (រូបថេរ ឬ Match ច្រើនរូប), <em>QR Code</em> (ភ្ជាប់តាមម្នាក់ៗ), និង <em>Shape / Badge</em> ហើយអូសតម្រូវផ្ទាល់លើ <em>Live Preview</em>។</li>
+          <li><strong>Export៖</strong> ចុច <em>Export Posters</em> ដើម្បីទាញយកជា <strong>PNG</strong>, <strong>JPG</strong> (ZIP/ទោល) ឬ <strong>PDF ព្រីនក្រដាស A4</strong> (1 ដល់ 10 សន្លឹកក្នុង ១ ទំព័រ + បន្ទាត់កាត់ជ្រុង)។</li>
+        </ol>
+      </div>
+      <div class="help-section">
+        <h4>Keyboard Shortcuts (ផ្លូវកាត់ក្តារចុច)</h4>
+        <div class="shortcut-grid">
+          <div class="shortcut-row"><kbd>Ctrl</kbd> + <kbd>Z</kbd><span>ត្រឡប់ក្រោយ (Undo)</span></div>
+          <div class="shortcut-row"><kbd>Ctrl</kbd> + <kbd>Y</kbd><span>ធ្វើឡើងវិញ (Redo)</span></div>
+          <div class="shortcut-row"><kbd>Ctrl</kbd> + <kbd>D</kbd><span>ចម្លង Element (Duplicate)</span></div>
+          <div class="shortcut-row"><kbd>Delete</kbd><span>លុប Element ដែលកំពុងជ្រើស</span></div>
+          <div class="shortcut-row"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd><span>រំកិល 1px (ចុច <kbd>Shift</kbd> ដើម្បីរំកិល 10px)</span></div>
+          <div class="shortcut-row"><kbd>Ctrl</kbd> + <kbd>Wheel</kbd><span>ពង្រីក / បង្រួម Canvas (Zoom)</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd><span>បិទផ្ទាំង Modal ឬដកការជ្រើសរើស</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" id="btnCloseHelpModal2">យល់ហើយ (Got it)</button>
     </div>
   </div>
 </div>
