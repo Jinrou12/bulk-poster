@@ -2281,3 +2281,939 @@ html, body, .app-header, .app-footer, .sidebar-left, .sidebar-right,
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PDF Import (Data & Template) + 1-Click Gemini Web Helper (Scoped Styles)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* PDF Notice Banner inside Header Picker Modal */
+#headerPickerModal .hp-pdf-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: var(--blue-faint);
+  border: 1px solid var(--blue-border);
+  border-radius: var(--r-md);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+#headerPickerModal .hp-pdf-banner-warn {
+  background: var(--amber-faint);
+  border-color: var(--gold-border);
+}
+#headerPickerModal .hp-pdf-banner-text {
+  flex: 1 1 320px;
+}
+#headerPickerModal #hpOpenGeminiHelper {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+[data-theme="dark"] #headerPickerModal .hp-pdf-banner {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+[data-theme="dark"] #headerPickerModal .hp-pdf-banner-warn {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.38);
+}
+
+/* PDF Multi-Page Template Picker Modal */
+#pdfPagePickerModal .pdf-picker-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+#pdfPagePickerModal .pdf-picker-meta {
+  font-size: 0.8rem;
+  color: var(--text-main);
+}
+#pdfPagePickerModal .pdf-picker-quality {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+#pdfPagePickerModal .pdf-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+#pdfPagePickerModal .pdf-page-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  text-align: center;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+#pdfPagePickerModal .pdf-page-card:hover {
+  border-color: var(--navy);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+#pdfPagePickerModal .pdf-page-card.is-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+#pdfPagePickerModal .pdf-page-thumb {
+  height: 170px;
+  background: var(--canvas-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+#pdfPagePickerModal .pdf-page-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: var(--shadow-xs);
+}
+#pdfPagePickerModal .pdf-thumb-loading {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+#pdfPagePickerModal .pdf-page-label {
+  padding: 7px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--charcoal);
+}
+#pdfPagePickerModal .pdf-picker-more {
+  margin-top: 12px;
+  text-align: center;
+}
+
+/* 1-Click Gemini Web PDF Helper Modal */
+#geminiPdfHelperModal .gemini-helper-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--r-md);
+}
+#geminiPdfHelperModal .gemini-banner-thumb {
+  position: relative;
+  width: 68px;
+  height: 88px;
+  flex-shrink: 0;
+  background: var(--canvas-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#geminiPdfHelperModal .gemini-banner-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#geminiPdfHelperModal .gemini-thumb-badge {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--r-full);
+  background: rgba(28, 25, 23, 0.82);
+  color: #ffffff;
+}
+#geminiPdfHelperModal .gemini-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#geminiPdfHelperModal .gemini-banner-copy strong {
+  font-size: 0.86rem;
+  color: var(--charcoal);
+}
+#geminiPdfHelperModal .gemini-banner-copy p {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+#geminiPdfHelperModal .gemini-steps-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#geminiPdfHelperModal .gemini-step-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+}
+#geminiPdfHelperModal .gemini-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-full);
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+#geminiPdfHelperModal .gemini-step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#geminiPdfHelperModal .gemini-step-body h4 {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+#geminiPdfHelperModal .gemini-step-body p {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+#geminiPdfHelperModal .gemini-step-body kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 0.72rem;
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  color: var(--charcoal);
+}
+#geminiPdfHelperModal .gemini-step-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#geminiPdfHelperModal .gemini-prompt-details {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+#geminiPdfHelperModal .gemini-prompt-details summary {
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+#geminiPdfHelperModal #geminiPromptTextarea,
+#geminiPdfHelperModal #geminiResultTextarea {
+  font-family: ui-monospace, 'Cascadia Mono', var(--font-km);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+#geminiPdfHelperModal .gemini-paste-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#geminiPdfHelperModal .gemini-parse-preview {
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+}
+#geminiPdfHelperModal .gemini-parse-empty {
+  color: var(--text-muted);
+}
+#geminiPdfHelperModal .gemini-parse-warn {
+  color: var(--amber);
+  font-weight: 600;
+}
+#geminiPdfHelperModal .gemini-parse-ok {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--emerald);
+}
+#geminiPdfHelperModal .gemini-parse-ok strong {
+  font-size: 0.78rem;
+}
+#geminiPdfHelperModal .gemini-parse-ok span {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+#geminiPdfHelperModal .gemini-paste-options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+#geminiPdfHelperModal .gemini-opt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+#geminiPdfHelperModal .gemini-opt-check input {
+  accent-color: var(--navy);
+}
+[data-theme="dark"] #geminiPdfHelperModal .gemini-step-num {
+  background: var(--gold);
+  color: #1c1917;
+}
+[data-theme="dark"] #geminiPdfHelperModal .gemini-prompt-details summary {
+  color: var(--gold);
+}
+[data-theme="dark"] #geminiPdfHelperModal .gemini-parse-ok {
+  color: #34d399;
+}
+
+/* Gemini Helper Footer layout (with Auto OCR shortcut) */
+#geminiPdfHelperModal .gemini-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#geminiPdfHelperModal .gemini-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Header Picker PDF Banner Actions & Drive OCR Success Variant */
+#headerPickerModal .hp-pdf-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+#headerPickerModal .hp-pdf-banner-success {
+  background: var(--emerald-faint);
+  border-color: var(--emerald-border);
+}
+[data-theme="dark"] #headerPickerModal .hp-pdf-banner-success {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+/* Data Modal Auto OCR Connected Badge Button */
+#dataSelectionTools #btnOpenDriveOcrModal.drive-ocr-connected {
+  background: var(--emerald-faint);
+  border-color: var(--emerald-border);
+  color: var(--emerald);
+  font-weight: 700;
+}
+[data-theme="dark"] #dataSelectionTools #btnOpenDriveOcrModal.drive-ocr-connected {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #34d399;
+}
+
+/* Google Drive Khmer Auto-OCR Setup Modal */
+#driveOcrModal .drive-ocr-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+}
+#driveOcrModal .drive-ocr-status-bar.is-connected {
+  background: var(--emerald-faint);
+  border-color: var(--emerald-border);
+}
+[data-theme="dark"] #driveOcrModal .drive-ocr-status-bar.is-connected {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+#driveOcrModal .drive-ocr-status-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--r-full);
+  background: var(--text-subtle);
+  flex-shrink: 0;
+}
+#driveOcrModal .drive-ocr-status-bar.is-connected .drive-ocr-status-dot {
+  background: var(--emerald);
+  box-shadow: 0 0 0 4px rgba(4, 120, 87, 0.2);
+}
+#driveOcrModal .drive-ocr-status-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#driveOcrModal .drive-ocr-status-text strong {
+  font-size: 0.85rem;
+  color: var(--charcoal);
+}
+#driveOcrModal .drive-ocr-status-text span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+#driveOcrModal .drive-ocr-config-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+}
+#driveOcrModal .drive-ocr-label {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+#driveOcrModal .drive-ocr-url-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#driveOcrModal #driveOcrUrlInput {
+  flex: 1 1 280px;
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-size: 0.77rem;
+}
+#driveOcrModal .drive-ocr-auto-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.77rem;
+  color: var(--text-main);
+  line-height: 1.45;
+  cursor: pointer;
+}
+#driveOcrModal .drive-ocr-auto-check input {
+  margin-top: 3px;
+  accent-color: var(--navy);
+}
+#driveOcrModal .drive-ocr-feedback {
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  font-size: 0.77rem;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+}
+#driveOcrModal .drive-ocr-feedback.is-info {
+  background: var(--blue-faint);
+  border-color: var(--blue-border);
+  color: var(--text-main);
+}
+#driveOcrModal .drive-ocr-feedback.is-success {
+  background: var(--emerald-faint);
+  border-color: var(--emerald-border);
+  color: var(--charcoal);
+}
+#driveOcrModal .drive-ocr-feedback.is-warn {
+  background: var(--amber-faint);
+  border-color: var(--gold-border);
+  color: var(--charcoal);
+}
+#driveOcrModal .drive-ocr-feedback.is-error {
+  background: var(--red-faint);
+  border-color: rgba(185, 28, 28, 0.35);
+  color: var(--red);
+}
+[data-theme="dark"] #driveOcrModal .drive-ocr-feedback.is-info {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+[data-theme="dark"] #driveOcrModal .drive-ocr-feedback.is-success {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #d1fae5;
+}
+[data-theme="dark"] #driveOcrModal .drive-ocr-feedback.is-warn {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fef3c7;
+}
+[data-theme="dark"] #driveOcrModal .drive-ocr-feedback.is-error {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fecaca;
+}
+
+#driveOcrModal .drive-ocr-guide {
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#driveOcrModal .drive-ocr-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#driveOcrModal .drive-ocr-guide-head h4 {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+#driveOcrModal .drive-ocr-guide-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#driveOcrModal .drive-ocr-steps {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.77rem;
+  color: var(--text-main);
+  line-height: 1.55;
+}
+#driveOcrModal .drive-ocr-steps kbd,
+#driveOcrModal .drive-ocr-steps code {
+  padding: 1px 5px;
+  font-size: 0.72rem;
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xs);
+  color: var(--charcoal);
+}
+#driveOcrModal .drive-ocr-code-details summary {
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--navy);
+  user-select: none;
+}
+[data-theme="dark"] #driveOcrModal .drive-ocr-code-details summary {
+  color: var(--gold);
+}
+#driveOcrModal .drive-ocr-code-pre {
+  margin-top: 8px;
+  padding: 10px 12px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--text-main);
+  user-select: text;
+}
+
+/* Live Auto OCR Progress Modal */
+#driveOcrProgressModal .drive-ocr-progress-hint {
+  margin-top: 10px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Grid Preview (Thumbnail Contact Sheet + Quick Edit Modal — Scoped Styles)
+   ══════════════════════════════════════════════════════════════════════════ */
+#gridPreviewPanel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--canvas-bg);
+  overflow: hidden;
+}
+
+#gridPreviewPanel .grid-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+#gridPreviewPanel .grid-toolbar-left,
+#gridPreviewPanel .grid-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#gridPreviewPanel .grid-summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--charcoal);
+}
+#gridPreviewPanel .grid-summary-badge svg {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+}
+
+#gridPreviewPanel .grid-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 200px;
+  max-width: 340px;
+}
+#gridPreviewPanel .grid-search-box svg {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+#gridPreviewPanel #gridPreviewSearchInput {
+  width: 100%;
+  padding: 6px 28px 6px 32px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+#gridPreviewPanel #gridPreviewSearchInput:focus {
+  border-color: var(--gold);
+  background: var(--surface);
+}
+#gridPreviewPanel .grid-search-clear {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+#gridPreviewPanel .grid-search-clear:hover {
+  color: var(--charcoal);
+}
+
+#gridPreviewPanel .grid-size-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+}
+#gridPreviewPanel .grid-size-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+#gridPreviewPanel .grid-size-btn:hover {
+  color: var(--charcoal);
+}
+#gridPreviewPanel .grid-size-btn.active {
+  background: var(--surface);
+  color: var(--navy);
+  box-shadow: var(--shadow-xs);
+}
+[data-theme="dark"] #gridPreviewPanel .grid-size-btn.active {
+  color: var(--gold);
+}
+
+#gridPreviewPanel .grid-preview-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+}
+
+#gridPreviewPanel .grid-preview-cards {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+#gridPreviewPanel .grid-preview-cards[data-size="sm"] {
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+}
+#gridPreviewPanel .grid-preview-cards[data-size="md"] {
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 14px;
+}
+#gridPreviewPanel .grid-preview-cards[data-size="lg"] {
+  grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+  gap: 18px;
+}
+
+#gridPreviewPanel .grid-poster-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+#gridPreviewPanel .grid-poster-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+#gridPreviewPanel .grid-poster-card.is-current {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold-glow);
+}
+#gridPreviewPanel .grid-poster-card.is-unselected {
+  opacity: 0.45;
+}
+#gridPreviewPanel .grid-poster-card.is-unselected:hover {
+  opacity: 0.85;
+}
+
+#gridPreviewPanel .grid-card-thumb {
+  position: relative;
+  width: 100%;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#gridPreviewPanel .grid-card-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#gridPreviewPanel .grid-card-loader {
+  position: absolute;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  opacity: 0;
+}
+#gridPreviewPanel .grid-poster-card.is-rendering .grid-card-loader {
+  opacity: 1;
+}
+#gridPreviewPanel .grid-card-select {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  background: rgba(28, 25, 23, 0.72);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  z-index: 2;
+}
+#gridPreviewPanel .grid-card-check {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+#gridPreviewPanel .grid-card-num {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 2px 7px;
+  border-radius: var(--r-full);
+  background: rgba(28, 25, 23, 0.76);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+#gridPreviewPanel .grid-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+}
+#gridPreviewPanel .grid-card-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#gridPreviewPanel .grid-card-name {
+  font-family: var(--font-km);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--charcoal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#gridPreviewPanel .grid-card-ticket {
+  font-size: 0.7rem;
+  color: var(--gold);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#gridPreviewPanel .grid-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#gridPreviewPanel .grid-card-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+#gridPreviewPanel .grid-card-btn svg {
+  width: 13px;
+  height: 13px;
+}
+#gridPreviewPanel .grid-card-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--surface);
+}
+
+#gridPreviewPanel .grid-empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 64px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+#gridPreviewPanel .grid-empty-state svg {
+  width: 36px;
+  height: 36px;
+  opacity: 0.6;
+}
+#gridPreviewPanel .grid-empty-state strong {
+  font-size: 0.92rem;
+  color: var(--charcoal);
+}
+#gridPreviewPanel .grid-empty-state span {
+  font-size: 0.78rem;
+}
+
+/* Quick Edit Record Modal (from Grid Preview) */
+#gridQuickEditModal .grid-qe-preview-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  margin-bottom: 14px;
+  background: var(--canvas-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+}
+#gridQuickEditModal #gridQuickEditCanvas {
+  max-width: 100%;
+  max-height: 220px;
+  width: auto;
+  height: auto;
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-sm);
+}
+#gridQuickEditModal .grid-qe-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 38vh;
+  overflow-y: auto;
+}
+
+
+
+
+/* ── Poster ➜ FB AutoPoster bridge button (scoped to Export modal) ── */
+#exportModal #exportConfigStep .modal-footer { flex-wrap: wrap; }
+#exportModal #btnSendToAutoPoster { border-color: #1877f2; color: #1877f2; }
+#exportModal #btnSendToAutoPoster:hover { background: rgba(24, 119, 242, 0.08); }

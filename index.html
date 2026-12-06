@@ -18,9 +18,10 @@
   <!-- JSZip + FileSaver for bulk ZIP export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-  <!-- QR Code Generator + jsPDF (A4 Print Sheet Export) -->
+  <!-- QR Code Generator + jsPDF (A4 Print Sheet Export) + PDF.js (PDF Data & Template Import) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <!-- Early theme detection — must run before CSS to prevent flash -->
   <script>(function(){try{if(localStorage.getItem('bpg-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})()</script>
@@ -49,12 +50,12 @@
 
     <!-- Step Wizard (interactive workflow guide) -->
     <nav class="step-wizard" id="stepWizard" aria-label="Workflow steps">
-      <button type="button" class="step-item" data-step="1" title="ជំហានទី ១៖ Upload រូបភាពផ្ទៃខាងក្រោយ (Template)">
+      <button type="button" class="step-item" data-step="1" title="ជំហានទី ១៖ Upload រូបភាព ឬ PDF ផ្ទៃខាងក្រោយ (Template)">
         <div class="step-circle"><i data-lucide="image"></i></div>
         <span class="step-label">Template</span>
       </button>
       <div class="step-line"></div>
-      <button type="button" class="step-item" data-step="2" title="ជំហានទី ២៖ បញ្ចូលទិន្នន័យ Excel / CSV">
+      <button type="button" class="step-item" data-step="2" title="ជំហានទី ២៖ បញ្ចូលទិន្នន័យ Excel / CSV / PDF">
         <div class="step-circle"><i data-lucide="file-spreadsheet"></i></div>
         <span class="step-label">Import Data</span>
       </button>
@@ -222,6 +223,44 @@
           <canvas id="posterCanvas"></canvas>
           <!-- Drag/Resize overlay handles rendered by app.js -->
           <div id="canvasOverlay" class="canvas-overlay"></div>
+        </div>
+      </div>
+
+      <!-- Grid Preview (Thumbnail Contact Sheet for Fast Visual Proofreading) -->
+      <div class="grid-preview-panel hidden" id="gridPreviewPanel">
+        <div class="grid-preview-toolbar" id="gridPreviewToolbar">
+          <div class="grid-toolbar-left">
+            <span class="grid-summary-badge" id="gridPreviewSummary">
+              <i data-lucide="layout-grid"></i>
+              <span id="gridPreviewCountText">0 Posters</span>
+            </span>
+            <button type="button" class="btn btn-secondary btn-compact" id="btnGridBackToEdit" title="ត្រឡប់ទៅ Edit Template">
+              <i data-lucide="edit-3"></i> កែ Template
+            </button>
+          </div>
+
+          <div class="grid-search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="gridPreviewSearchInput" placeholder="ស្វែងរកឈ្មោះ ឬលេខសំបុត្រ…" />
+            <button type="button" class="grid-search-clear hidden" id="btnClearGridSearch" title="លុបពាក្យស្វែងរក">&times;</button>
+          </div>
+
+          <div class="grid-toolbar-right">
+            <div class="grid-size-group" id="gridSizeGroup" role="group" aria-label="Thumbnail size">
+              <button type="button" class="grid-size-btn" data-grid-size="sm" title="តូច (4–5 សន្លឹក/ជួរ)">តូច</button>
+              <button type="button" class="grid-size-btn active" data-grid-size="md" title="មធ្យម (3 សន្លឹក/ជួរ)">មធ្យម</button>
+              <button type="button" class="grid-size-btn" data-grid-size="lg" title="ធំ (2 សន្លឹក/ជួរ)">ធំ</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-compact" id="btnGridExportNow" title="Export Poster ដែលបានជ្រើសរើស">
+              <i data-lucide="download-cloud"></i> Export
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-preview-scroller" id="gridPreviewScroller">
+          <div class="grid-preview-cards" id="gridPreviewCards" data-size="md">
+            <!-- Rendered progressively by app.js -->
+          </div>
         </div>
       </div>
     </section>
@@ -664,6 +703,9 @@
         <button class="btn-pill" id="modePreviewBtn">
           <i data-lucide="eye"></i> Live Preview
         </button>
+        <button class="btn-pill" id="modeGridBtn" title="មើល Poster ទាំងអស់ជារូបតូចៗដើម្បីត្រួតពិនិត្យលឿន">
+          <i data-lucide="layout-grid"></i> Grid
+        </button>
       </div>
 
       <div class="footer-divider"></div>
@@ -678,16 +720,16 @@
 
     <!-- Quick Upload & Export Actions -->
     <div class="footer-group footer-actions">
-      <label class="btn btn-secondary" title="Step 1 — Upload your poster background image">
+      <label class="btn btn-secondary" title="Step 1 — Upload your poster background image or PDF">
         <i data-lucide="image"></i>
         <span>Template</span>
-        <input type="file" id="templateUploadInput" accept="image/*" style="display:none;" />
+        <input type="file" id="templateUploadInput" accept="image/*,.pdf,application/pdf" style="display:none;" />
       </label>
 
-      <label class="btn btn-secondary" id="excelUploadBtn" title="Step 2 — Import names &amp; data from Excel / CSV">
+      <label class="btn btn-secondary" id="excelUploadBtn" title="Step 2 — Import names &amp; data from Excel, CSV, or PDF">
         <i data-lucide="file-spreadsheet"></i>
         <span>Import Data</span>
-        <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" style="display:none;" />
+        <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv,.pdf,application/pdf" style="display:none;" />
       </label>
 
       <button type="button" class="btn btn-secondary" id="btnOpenTemplatesModal" title="ពុម្ពគំរូស្រាប់ (វិញ្ញាបនបត្រ, ID Card, ធៀបអញ្ជើញ, ផលិតផល) និងគម្រោងដែលបានរក្សាទុក">
@@ -751,8 +793,14 @@
           <button type="button" class="btn btn-secondary btn-compact" id="btnAddDataColumn" title="បន្ថែមជួរឈរ (Column) ថ្មីសម្រាប់ Merge Field">
             <i data-lucide="columns-3"></i> + Column
           </button>
-          <button type="button" class="btn btn-secondary btn-compact" id="btnToggleQuickPaste" title="Copy-Paste ទិន្នន័យផ្ទាល់ពី Excel, Google Sheets ឬ Telegram">
+          <button type="button" class="btn btn-secondary btn-compact" id="btnToggleQuickPaste" title="Copy-Paste ទិន្នន័យផ្ទាល់ពី Excel, Google Sheets, Telegram ឬ Gemini">
             <i data-lucide="clipboard-paste"></i> Paste Data
+          </button>
+          <button type="button" class="btn btn-secondary btn-compact" id="btnOpenGeminiPdfHelper" title="ជំនួយអាន PDF ស្កេន ឬ PDF ខ្មែរតាម Gemini Web (ឥតគិតថ្លៃ — គ្មាន API Key)">
+            <i data-lucide="sparkles"></i> PDF → Gemini
+          </button>
+          <button type="button" class="btn btn-secondary btn-compact" id="btnOpenDriveOcrModal" title="ភ្ជាប់ Google Drive Khmer OCR ស្វ័យប្រវត្តិ (ផ្លូវការ Google — គ្មាន API Key)">
+            <i data-lucide="zap"></i> <span id="driveOcrBtnLabel">Auto OCR</span>
           </button>
           <div class="range-select-group">
             <span class="range-select-label">ជួរ:</span>
@@ -762,15 +810,16 @@
           <span id="selectedCountBadge" class="badge badge-single">ជ្រើសរើស 0 / 0</span>
         </div>
 
-        <!-- Quick Paste Panel (Excel / Google Sheets / Telegram List) -->
+        <!-- Quick Paste Panel (Excel / Google Sheets / Telegram / Gemini Table) -->
         <div id="quickPastePanel" class="quick-paste-panel hidden">
           <div class="quick-paste-header">
-            <strong><i data-lucide="clipboard-paste"></i> បិទភ្ជាប់ទិន្នន័យផ្ទាល់ (Copy-Paste ពី Excel, Google Sheets, ឬបញ្ជីឈ្មោះ Telegram)</strong>
+            <strong><i data-lucide="clipboard-paste"></i> បិទភ្ជាប់ទិន្នន័យផ្ទាល់ (Excel, Google Sheets, Telegram, ឬតារាងពី Gemini / ChatGPT)</strong>
             <button type="button" class="btn-link-clear" id="btnCloseQuickPaste">បិទ</button>
           </div>
-          <textarea id="quickPasteTextarea" class="form-control" rows="5" placeholder="ឧទាហរណ៍ ១ (Copy ពី Excel/Sheets):
-ឈ្មោះ	តួនាទី	លេខកូដ
-សុខ សាន្ត	ប្រធានផ្នែក	EMP-001
+          <textarea id="quickPasteTextarea" class="form-control" rows="5" placeholder="ឧទាហរណ៍ ១ (Copy ពី Excel/Sheets ឬ Gemini Markdown Table):
+| ល.រ | ឈ្មោះ | តួនាទី |
+| --- | --- | --- |
+| 1 | សុខ សាន្ត | ប្រធានផ្នែក |
 
 ឧទាហរណ៍ ២ (បញ្ជីឈ្មោះពី Telegram — ១ ជួរ ១ ឈ្មោះ):
 សុខ សាន្ត
@@ -921,6 +970,9 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" id="btnCancelExportConfig">បោះបង់</button>
+        <button type="button" class="btn btn-secondary" id="btnSendToAutoPoster" title="បាញ់ Posters ដែលបានជ្រើសរើសទៅ FB AutoPoster ដោយផ្ទាល់ (១ Poster = ១ Post) — មិនបាច់ Download/Upload">
+          <i data-lucide="send"></i> បាញ់ទៅ FB AutoPoster
+        </button>
         <button type="button" class="btn btn-primary" id="btnConfirmExport">
           <i data-lucide="download-cloud"></i> ចាប់ផ្តើម Export
         </button>
@@ -1047,8 +1099,8 @@
       <div class="help-section">
         <h4>៤ ជំហានងាយៗដើម្បីបង្កើត Poster / វិញ្ញាបនបត្រ / កាត ID ជាកញ្ចប់</h4>
         <ol class="help-steps-list">
-          <li><strong>Templates ឬ Upload៖</strong> ចុច <em>Templates</em> ដើម្បីរើសពុម្ពគំរូស្រាប់ (វិញ្ញាបនបត្រ, ID Card, ធៀបអញ្ជើញ, ផលិតផល) ឬរក្សាទុក/បើកគម្រោងច្រើន — ឬចុច <em>Template</em> ដើម្បី Upload រូបផ្ទាល់ខ្លួន។</li>
-          <li><strong>Import ឬ Paste Data៖</strong> Upload ឯកសារ Excel/CSV ឬចូល <em>View All Records → Paste Data</em> ដើម្បី Copy-Paste ផ្ទាល់ពី Excel / Google Sheets / បញ្ជីឈ្មោះ Telegram។</li>
+          <li><strong>Templates ឬ Upload៖</strong> ចុច <em>Templates</em> ដើម្បីរើសពុម្ពគំរូស្រាប់ (វិញ្ញាបនបត្រ, ID Card, ធៀបអញ្ជើញ, ផលិតផល) ឬរក្សាទុក/បើកគម្រោងច្រើន — ឬចុច <em>Template</em> ដើម្បី Upload រូប ឬឯកសារ <strong>PDF</strong> ផ្ទាល់ខ្លួន។</li>
+          <li><strong>Import ឬ Paste Data៖</strong> Upload ឯកសារ <strong>Excel / CSV / PDF</strong> ឬចូល <em>View All Records → Paste Data / PDF → Gemini</em> ដើម្បីបំប្លែង PDF ស្កេន/PDF ខ្មែរតាម Gemini Web ដោយគ្មាន API Key។</li>
           <li><strong>Design៖</strong> បន្ថែម <em>Text Box</em> (Auto-Fit), <em>Photo Frame</em> (រូបថេរ ឬ Match ច្រើនរូប), <em>QR Code</em> (ភ្ជាប់តាមម្នាក់ៗ), និង <em>Shape / Badge</em> ហើយអូសតម្រូវផ្ទាល់លើ <em>Live Preview</em>។</li>
           <li><strong>Export៖</strong> ចុច <em>Export Posters</em> ដើម្បីទាញយកជា <strong>PNG</strong>, <strong>JPG</strong> (ZIP/ទោល) ឬ <strong>PDF ព្រីនក្រដាស A4</strong> (1 ដល់ 10 សន្លឹកក្នុង ១ ទំព័រ + បន្ទាត់កាត់ជ្រុង)។</li>
         </ol>
@@ -1073,8 +1125,242 @@
 </div>
 
 
+<!-- ══════════════════════════════════════════════════════════
+     MODAL: 1-Click Gemini Web PDF Helper (Zero API Key)
+     ══════════════════════════════════════════════════════════ -->
+<div id="geminiPdfHelperModal" class="modal-overlay hidden">
+  <div class="modal-card modal-large" id="geminiPdfHelperCard">
+    <div class="modal-header">
+      <h2><i data-lucide="sparkles"></i> ជំនួយអាន PDF តាម Gemini Web (ឥតគិតថ្លៃ — គ្មាន API Key)</h2>
+      <button type="button" class="modal-close" id="btnCloseGeminiHelper" title="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Context Banner (shows filename / scanned reason + optional Page 1 thumbnail) -->
+      <div class="gemini-helper-banner" id="geminiHelperBanner">
+        <div class="gemini-banner-thumb hidden" id="geminiPdfThumbWrap">
+          <img id="geminiPdfThumbImg" alt="PDF Page 1 Preview" />
+          <span class="gemini-thumb-badge" id="geminiPdfPageBadge">PDF</span>
+        </div>
+        <div class="gemini-banner-copy">
+          <strong id="geminiHelperReasonTitle">✨ បំប្លែង PDF ស្កេន ឬ PDF ខ្មែរដាច់ជើង ទៅជាតារាងស្អាត ១០០%</strong>
+          <p id="geminiHelperReasonDesc">ប្រើគណនី Google ធម្មតារបស់អ្នកលើ Gemini Web — ឥតគិតថ្លៃ មិនប្រើ API Key និងមិនប៉ះពាល់ API Quota ណាទាំងអស់ (ចំណាយពេលប្រហែល ១០ វិនាទី)។</p>
+        </div>
+      </div>
+
+      <!-- 3-Step Workflow -->
+      <div class="gemini-steps-grid">
+        <!-- Step 1 -->
+        <div class="gemini-step-card">
+          <div class="gemini-step-num">១</div>
+          <div class="gemini-step-body">
+            <h4>ចម្លង Prompt &amp; បើក Gemini Web</h4>
+            <p>ចុចប៊ូតុងខាងក្រោម ១ ដង — App នឹង Copy ពាក្យបញ្ជាស្ដង់ដារចូល Clipboard ហើយបើក Gemini Web ឱ្យស្វ័យប្រវត្តិ។</p>
+            <div class="gemini-step-actions">
+              <button type="button" class="btn btn-primary" id="btnCopyAndOpenGemini">
+                <i data-lucide="external-link"></i> Copy Prompt &amp; បើក Gemini Web
+              </button>
+              <button type="button" class="btn btn-secondary btn-compact" id="btnCopyGeminiPromptOnly" title="Copy តែ Prompt (បើបើក Gemini / ChatGPT រួចហើយ)">
+                <i data-lucide="copy"></i> Copy តែ Prompt
+              </button>
+            </div>
+            <details class="gemini-prompt-details">
+              <summary>មើល ឬកែ Prompt ដែលនឹង Copy</summary>
+              <textarea id="geminiPromptTextarea" class="form-control" rows="4">សូមអានទិន្នន័យតារាងទាំងអស់ពីឯកសារ PDF នេះ (គ្រប់ទំព័រ) ហើយបំប្លែងជាតារាង TSV (ខណ្ឌជួរឈរដោយ Tab) ឬ Markdown Table ដោយគោរពលក្ខខណ្ឌដូចខាងក្រោម៖
+1. រក្សាអក្ខរាវិរុទ្ធភាសាខ្មែរ (ឈ្មោះ ជើងអក្សរ ស្រៈ) និងលេខទាំងអស់ឱ្យត្រឹមត្រូវ 100% ដូចដើម កុំកែប្រែ ឬបំបាត់ជួរណាមួយឡើយ។
+2. ជួរទី 1 ជាចំណងជើងជួរឈរ (Header) ហើយជួរនីមួយៗខាងក្រោមជាទិន្នន័យម្នាក់ៗ។
+3. កុំដាក់អក្សរពន្យល់បន្ថែម — សូមផ្តល់តែតារាងពេញលេញក្នុង Code Block តែមួយប៉ុណ្ណោះ។</textarea>
+            </details>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="gemini-step-card">
+          <div class="gemini-step-num">២</div>
+          <div class="gemini-step-body">
+            <h4>ទម្លាក់ឯកសារ PDF ចូល Gemini រួចចុច <kbd>Ctrl+V</kbd> → <kbd>Enter</kbd></h4>
+            <p id="geminiStep2Hint">អូសទម្លាក់ឯកសារ PDF របស់អ្នកចូលប្រអប់ Chat របស់ Gemini Web រួចចុច <kbd>Ctrl+V</kbd> ដើម្បីបិទភ្ជាប់ Prompt និងផ្ញើ។ ពេល Gemini បង្ហាញតារាងរួច ចុច <strong>Copy</strong>។</p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="gemini-step-card gemini-step-card-paste">
+          <div class="gemini-step-num">៣</div>
+          <div class="gemini-step-body">
+            <div class="gemini-paste-top">
+              <h4>បិទភ្ជាប់លទ្ធផលពី Gemini ត្រឡប់មកទីនេះ</h4>
+              <button type="button" class="btn btn-secondary btn-compact" id="btnPasteFromClipboardGemini">
+                <i data-lucide="clipboard-paste"></i> បិទភ្ជាប់ស្វ័យប្រវត្តិ (Paste)
+              </button>
+            </div>
+            <textarea id="geminiResultTextarea" class="form-control" rows="6" placeholder="ចុច Ctrl+V ឬចុចប៊ូតុង 'បិទភ្ជាប់ស្វ័យប្រវត្តិ' ខាងលើ — ស្គាល់ទាំង Markdown Table (| ល.រ | ឈ្មោះ |), TSV, CSV និង Code Block (```) ពី Gemini / ChatGPT..."></textarea>
+
+            <div class="gemini-parse-preview" id="geminiParsePreview">
+              <span class="gemini-parse-empty">រង់ចាំការបិទភ្ជាប់លទ្ធផលពី Gemini…</span>
+            </div>
+
+            <div class="gemini-paste-options">
+              <label class="gemini-opt-check">
+                <input type="checkbox" id="geminiFirstRowHeader" checked />
+                <span>ជួរទី ១ ជាចំណងជើងជួរឈរ (Header)</span>
+              </label>
+              <label class="gemini-opt-check">
+                <input type="checkbox" id="geminiAutoGroupOption" />
+                <span>🔀 បង្រួមឈ្មោះដូចគ្នា (Group Duplicates)</span>
+              </label>
+              <select id="geminiImportMode" class="naming-bar-select">
+                <option value="replace">ជំនួសទិន្នន័យចាស់ (Replace)</option>
+                <option value="append">បន្ថែមពីក្រោមទិន្នន័យចាស់ (Append)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer gemini-modal-footer">
+      <button type="button" class="btn btn-secondary btn-compact" id="btnSwitchGeminiToDriveOcr" title="ដំឡើង Auto PDF OCR តាម Google Drive ដើម្បីអាន PDF ខ្មែរស្វ័យប្រវត្តិដោយមិនបាច់ Copy-Paste">
+        <i data-lucide="zap"></i> ដំឡើង Auto OCR (Google Drive)
+      </button>
+      <div class="gemini-footer-right">
+        <button type="button" class="btn btn-secondary" id="btnCancelGeminiHelper">បោះបង់</button>
+        <button type="button" class="btn btn-primary" id="btnApplyGeminiResult" disabled>
+          <i data-lucide="check-circle-2"></i> បញ្ចូលទិន្នន័យទៅក្នុង Poster
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL: Google Drive Khmer Auto-OCR Setup (Zero API Key)
+     ══════════════════════════════════════════════════════════ -->
+<div id="driveOcrModal" class="modal-overlay hidden">
+  <div class="modal-card modal-large" id="driveOcrModalCard">
+    <div class="modal-header">
+      <h2><i data-lucide="zap"></i> Auto PDF OCR ភាសាខ្មែរ (Google Drive — ឥតគិតថ្លៃ គ្មាន API Key)</h2>
+      <button type="button" class="modal-close" id="btnCloseDriveOcrModal" title="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Connection Status Banner -->
+      <div class="drive-ocr-status-bar" id="driveOcrStatusBar">
+        <div class="drive-ocr-status-dot" id="driveOcrStatusDot"></div>
+        <div class="drive-ocr-status-text">
+          <strong id="driveOcrStatusTitle">មិនទាន់បានភ្ជាប់ Google Drive OCR ទេ</strong>
+          <span id="driveOcrStatusDesc">ដំឡើងតែម្ដងគត់ (២ នាទី) លើគណនី Google ផ្ទាល់ខ្លួន → ចាប់ពីពេលនោះ Upload PDF ខ្មែរណាក៏អានស្វ័យប្រវត្តិ ១០០% ដោយគ្មាន Gemini API Key!</span>
+        </div>
+      </div>
+
+      <!-- URL Input & Auto Toggle -->
+      <div class="drive-ocr-config-box">
+        <label for="driveOcrUrlInput" class="drive-ocr-label">Web App URL ពី Google Apps Script របស់អ្នក</label>
+        <div class="drive-ocr-url-row">
+          <input type="url" id="driveOcrUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+          <button type="button" class="btn btn-primary" id="btnTestSaveDriveOcr">
+            <i data-lucide="plug-zap"></i> តេស្ត &amp; រក្សាទុក
+          </button>
+          <button type="button" class="btn btn-secondary btn-compact hidden" id="btnClearDriveOcr" title="លុប URL និងបិទ Auto OCR">
+            <i data-lucide="trash-2"></i> លុប
+          </button>
+        </div>
+        <label class="drive-ocr-auto-check">
+          <input type="checkbox" id="driveOcrAutoToggle" checked />
+          <span><strong>⚡ បើកដំណើរការ Auto OCR ស្វ័យប្រវត្តិ</strong> — ពេល Upload PDF ស្កេន ឬ PDF ខ្មែរខូចពី Excel/Word ឱ្យ App ស្កេនតាម Google Drive OCR ភ្លាមៗ</span>
+        </label>
+        <div id="driveOcrTestFeedback" class="drive-ocr-feedback hidden"></div>
+      </div>
+
+      <!-- 4-Step One-Time Setup Guide -->
+      <div class="drive-ocr-guide">
+        <div class="drive-ocr-guide-head">
+          <h4>📘 វិធីដំឡើង Google Apps Script (ធ្វើតែម្ដងគត់ — ឥតគិតថ្លៃ ១០០%)</h4>
+          <div class="drive-ocr-guide-actions">
+            <button type="button" class="btn btn-primary btn-compact" id="btnCopyScriptOpenGas">
+              <i data-lucide="external-link"></i> Copy កូដ &amp; បើក script.google.com
+            </button>
+            <button type="button" class="btn btn-secondary btn-compact" id="btnCopyScriptOnly">
+              <i data-lucide="copy"></i> Copy តែកូដ
+            </button>
+          </div>
+        </div>
+
+        <ol class="drive-ocr-steps">
+          <li>ចុចប៊ូតុង <strong>«Copy កូដ &amp; បើក script.google.com»</strong> ខាងលើ → ចុច <strong>New project</strong> → លុបកូដចាស់ចោល រួចចុច <kbd>Ctrl+V</kbd> និង <kbd>Ctrl+S</kbd>។</li>
+          <li>នៅរបារខាងឆ្វេង ចុច <strong>Services (+)</strong> → ស្វែងរក និងជ្រើសរើស <strong>Drive API</strong> → ចុច <strong>Add</strong>។</li>
+          <li>ចុចប៊ូតុងពណ៌ខៀវ <strong>Deploy</strong> (ខាងស្ដាំលើ) → <strong>New deployment</strong> → រើសរូបកង់ចក្រ → <strong>Web app</strong> → ត្រង់ <em>Who has access</em> រើស <strong>Anyone</strong> → ចុច <strong>Deploy</strong> → យល់ព្រមសិទ្ធិគណនី Google របស់អ្នក (បើឃើញ <em>Advanced → Go to Untitled project (unsafe)</em> ចុចចូលព្រោះជា Script ផ្ទាល់ខ្លួនរបស់អ្នក)។</li>
+          <li>Copy <strong>Web app URL</strong> (ចុះបញ្ចប់ដោយ <code>/exec</code>) មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«តេស្ត &amp; រក្សាទុក»</strong> ជាការស្រេច!</li>
+        </ol>
+
+        <details class="drive-ocr-code-details">
+          <summary>មើលកូដ Google Apps Script (ឬបើកឯកសារ <code>google-apps-script-ocr.gs</code> ក្នុង Folder គម្រោង)</summary>
+          <pre id="driveOcrScriptCodePreview" class="drive-ocr-code-pre"></pre>
+        </details>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnCloseDriveOcrModal2">បិទ</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL: Live Auto PDF OCR Progress
+     ══════════════════════════════════════════════════════════ -->
+<div id="driveOcrProgressModal" class="modal-overlay hidden">
+  <div class="modal-card" id="driveOcrProgressCard">
+    <div class="modal-header">
+      <h2><i data-lucide="scan-text"></i> កំពុងស្កេន PDF ភាសាខ្មែរ (Google Drive Auto OCR)</h2>
+    </div>
+    <div class="modal-body text-center">
+      <div class="progress-spinner">
+        <i data-lucide="loader-2" class="spin"></i>
+      </div>
+      <p id="driveOcrProgressText" class="export-status-text">កំពុងរៀបចំរូបទំព័រ PDF…</p>
+      <div class="progress-bar-container">
+        <div id="driveOcrProgressBar" class="progress-bar" style="width: 10%;"></div>
+      </div>
+      <p class="drive-ocr-progress-hint">ប្រើ Google Drive OCR ផ្លូវការលើគណនីរបស់អ្នក (ឯកសារបណ្ដោះអាសន្ននឹងត្រូវលុបចោលស្វ័យប្រវត្តិក្រោយស្កេនចប់)។</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnCancelDriveOcrRun">បោះបង់ (Cancel)</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL: Quick Edit Record (from Grid Preview Card)
+     ══════════════════════════════════════════════════════════ -->
+<div id="gridQuickEditModal" class="modal-overlay hidden">
+  <div class="modal-card" id="gridQuickEditCard">
+    <div class="modal-header">
+      <h2 id="gridQuickEditTitle"><i data-lucide="pencil"></i> កែទិន្នន័យសន្លឹកទី ១</h2>
+      <button type="button" class="modal-close" id="btnCloseGridQuickEdit" title="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid-qe-preview-wrap">
+        <canvas id="gridQuickEditCanvas"></canvas>
+      </div>
+      <div id="gridQuickEditFields" class="grid-qe-fields">
+        <!-- Dynamically populated inputs for every column -->
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnCancelGridQuickEdit">បោះបង់</button>
+      <button type="button" class="btn btn-primary" id="btnSaveGridQuickEdit">
+        <i data-lucide="check"></i> រក្សាទុកការកែ
+      </button>
+    </div>
+  </div>
+</div>
+
+
 <!-- Scripts -->
-<script src="app.js"></script>
+<script src="app.js?v=20261206f"></script>
 <script>
   // Initialize Lucide icons
   lucide.createIcons();

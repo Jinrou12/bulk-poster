@@ -75,4 +75,4 @@
 * **គោលការណ៍ Rolling Snapshot**: ផ្នែកនេះត្រូវតែប្រើប្រព័ន្ធ **In-Place Overwrite** រក្សាត្រឹមតែ ៣-៤ បន្ទាត់សង្ខេបចុងក្រោយ (ហាម append logs នាំឱ្យឯកសាររីកធំ)។
 * **កាលបរិច្ឆេទ**: 2026-12-06
 * **គម្រោង**: Bulk Poster Generator (`bulk-poster`)
-* **ការងារកំពុងបន្ត**: បានបញ្ចប់ Phase 1 (ជួសជុល Bugs ទាំង ៨ + UX ស្នូល) និង Phase 2 (Dynamic QR Code, Shape/Badge, ពុម្ពគំរូស្រាប់ ៥ ប្រភេទ + Blank Canvas, Saved Projects Multi-Store + `.bpg.json` Backup, Quick Paste Data + Add Column, និង Print-Ready A4 PDF Sheet 1–10 សន្លឹក/ទំព័រ + Crop Marks) និងតេស្តជោគជ័យលើ `localhost:8090`។
+* **ការងារកំពុងបន្ត**: បានបញ្ចប់ Phase 1 (ជួសជុល Bugs ទាំង ៨ + UX ស្នូល) និង Phase 2 (Dynamic QR Code, Shape/Badge, ពុម្ពគំរូស្រាប់ ៥ ប្រភេទ + Blank Canvas, Saved Projects Multi-Store + `.bpg.json` Backup, Quick Paste Data + Add Column, និង Print-Ready A4 PDF Sheet 1–10 សន្លឹក/ទំព័រ + Crop Marks) និងតេស្តជោគជ័យលើ `localhost:8090`។ ថ្មី: ប៊ូតុង «បាញ់ទៅ FB AutoPoster» ក្នុង Export Modal (postMessage ឆ្លង Tab ➜ `bulk-post`, 1 Poster = 1 Post) — តេស្ត 34 សន្លឹកជោគជ័យ; នៅសល់តេស្ត Reload/Reuse Tab។

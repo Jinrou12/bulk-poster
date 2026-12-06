@@ -132,6 +132,23 @@
     recordDropdown:            document.getElementById('recordDropdown'),
     modeTemplateBtn:           document.getElementById('modeTemplateBtn'),
     modePreviewBtn:            document.getElementById('modePreviewBtn'),
+    modeGridBtn:               document.getElementById('modeGridBtn'),
+    gridPreviewPanel:          document.getElementById('gridPreviewPanel'),
+    gridPreviewCountText:      document.getElementById('gridPreviewCountText'),
+    btnGridBackToEdit:         document.getElementById('btnGridBackToEdit'),
+    gridPreviewSearchInput:    document.getElementById('gridPreviewSearchInput'),
+    btnClearGridSearch:        document.getElementById('btnClearGridSearch'),
+    gridSizeGroup:             document.getElementById('gridSizeGroup'),
+    btnGridExportNow:          document.getElementById('btnGridExportNow'),
+    gridPreviewScroller:       document.getElementById('gridPreviewScroller'),
+    gridPreviewCards:          document.getElementById('gridPreviewCards'),
+    gridQuickEditModal:        document.getElementById('gridQuickEditModal'),
+    gridQuickEditTitle:        document.getElementById('gridQuickEditTitle'),
+    btnCloseGridQuickEdit:     document.getElementById('btnCloseGridQuickEdit'),
+    gridQuickEditCanvas:       document.getElementById('gridQuickEditCanvas'),
+    gridQuickEditFields:       document.getElementById('gridQuickEditFields'),
+    btnCancelGridQuickEdit:    document.getElementById('btnCancelGridQuickEdit'),
+    btnSaveGridQuickEdit:      document.getElementById('btnSaveGridQuickEdit'),
     btnZoomIn:                 document.getElementById('btnZoomIn'),
     btnZoomOut:                document.getElementById('btnZoomOut'),
     btnResetZoom:              document.getElementById('btnResetZoom'),
@@ -249,6 +266,7 @@
     exportPdfCutMarks:         document.getElementById('exportPdfCutMarks'),
     btnCancelExportConfig:     document.getElementById('btnCancelExportConfig'),
     btnConfirmExport:          document.getElementById('btnConfirmExport'),
+    btnSendToAutoPoster:       document.getElementById('btnSendToAutoPoster'),
     exportStatusText:          document.getElementById('exportStatusText'),
     exportProgressBar:         document.getElementById('exportProgressBar'),
     btnCancelExport:           document.getElementById('btnCancelExport'),
@@ -272,7 +290,52 @@
     blankBgColorText:          document.getElementById('blankBgColorText'),
     btnCreateBlankCanvas:      document.getElementById('btnCreateBlankCanvas'),
     btnExportProjectJson:      document.getElementById('btnExportProjectJson'),
-    importProjectJsonInput:    document.getElementById('importProjectJsonInput')
+    importProjectJsonInput:    document.getElementById('importProjectJsonInput'),
+
+    btnOpenGeminiPdfHelper:    document.getElementById('btnOpenGeminiPdfHelper'),
+    geminiPdfHelperModal:      document.getElementById('geminiPdfHelperModal'),
+    btnCloseGeminiHelper:      document.getElementById('btnCloseGeminiHelper'),
+    btnCancelGeminiHelper:     document.getElementById('btnCancelGeminiHelper'),
+    geminiPdfThumbWrap:        document.getElementById('geminiPdfThumbWrap'),
+    geminiPdfThumbImg:         document.getElementById('geminiPdfThumbImg'),
+    geminiPdfPageBadge:        document.getElementById('geminiPdfPageBadge'),
+    geminiHelperReasonTitle:   document.getElementById('geminiHelperReasonTitle'),
+    geminiHelperReasonDesc:    document.getElementById('geminiHelperReasonDesc'),
+    geminiStep2Hint:           document.getElementById('geminiStep2Hint'),
+    btnCopyAndOpenGemini:      document.getElementById('btnCopyAndOpenGemini'),
+    btnCopyGeminiPromptOnly:   document.getElementById('btnCopyGeminiPromptOnly'),
+    geminiPromptTextarea:      document.getElementById('geminiPromptTextarea'),
+    btnPasteFromClipboardGemini: document.getElementById('btnPasteFromClipboardGemini'),
+    geminiResultTextarea:      document.getElementById('geminiResultTextarea'),
+    geminiParsePreview:        document.getElementById('geminiParsePreview'),
+    geminiFirstRowHeader:      document.getElementById('geminiFirstRowHeader'),
+    geminiAutoGroupOption:     document.getElementById('geminiAutoGroupOption'),
+    geminiImportMode:          document.getElementById('geminiImportMode'),
+    btnApplyGeminiResult:      document.getElementById('btnApplyGeminiResult'),
+    btnSwitchGeminiToDriveOcr: document.getElementById('btnSwitchGeminiToDriveOcr'),
+
+    btnOpenDriveOcrModal:      document.getElementById('btnOpenDriveOcrModal'),
+    driveOcrBtnLabel:          document.getElementById('driveOcrBtnLabel'),
+    driveOcrModal:             document.getElementById('driveOcrModal'),
+    btnCloseDriveOcrModal:     document.getElementById('btnCloseDriveOcrModal'),
+    btnCloseDriveOcrModal2:    document.getElementById('btnCloseDriveOcrModal2'),
+    driveOcrStatusBar:         document.getElementById('driveOcrStatusBar'),
+    driveOcrStatusDot:         document.getElementById('driveOcrStatusDot'),
+    driveOcrStatusTitle:       document.getElementById('driveOcrStatusTitle'),
+    driveOcrStatusDesc:        document.getElementById('driveOcrStatusDesc'),
+    driveOcrUrlInput:          document.getElementById('driveOcrUrlInput'),
+    btnTestSaveDriveOcr:       document.getElementById('btnTestSaveDriveOcr'),
+    btnClearDriveOcr:          document.getElementById('btnClearDriveOcr'),
+    driveOcrAutoToggle:        document.getElementById('driveOcrAutoToggle'),
+    driveOcrTestFeedback:      document.getElementById('driveOcrTestFeedback'),
+    btnCopyScriptOpenGas:      document.getElementById('btnCopyScriptOpenGas'),
+    btnCopyScriptOnly:         document.getElementById('btnCopyScriptOnly'),
+    driveOcrScriptCodePreview: document.getElementById('driveOcrScriptCodePreview'),
+
+    driveOcrProgressModal:     document.getElementById('driveOcrProgressModal'),
+    driveOcrProgressText:      document.getElementById('driveOcrProgressText'),
+    driveOcrProgressBar:       document.getElementById('driveOcrProgressBar'),
+    btnCancelDriveOcrRun:      document.getElementById('btnCancelDriveOcrRun')
   };
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -315,6 +378,7 @@
     updateStepWizard();
     updateHistoryButtons();
     renderCanvas();
+    if (state.mode === 'grid') scheduleGridPreviewRefresh();
     scheduleSaveState();
   }
 
@@ -363,6 +427,7 @@
     if (layers) renderLayersList();
     if (wizard) updateStepWizard();
     if (render) renderCanvas();
+    if ((render || dataUI) && state.mode === 'grid') scheduleGridPreviewRefresh();
     if (save) scheduleSaveState();
   }
 
@@ -400,6 +465,9 @@
     await loadSavedStateOrSample();
     updateHistoryButtons();
     updateStepWizard();
+
+    // Initialize Google Drive Auto-OCR status badge & script preview
+    updateDriveOcrUI();
 
     // Re-render canvas once web fonts finish loading so Khmer fonts show crisply immediately
     if (document.fonts && document.fonts.ready) {
@@ -654,6 +722,49 @@
     // Mode & Record Navigation
     dom.modeTemplateBtn.addEventListener('click', () => setMode('template'));
     dom.modePreviewBtn.addEventListener('click',  () => setMode('preview'));
+    if (dom.modeGridBtn) {
+      dom.modeGridBtn.addEventListener('click', () => setMode('grid'));
+    }
+    if (dom.btnGridBackToEdit) {
+      dom.btnGridBackToEdit.addEventListener('click', () => setMode('template'));
+    }
+    if (dom.btnGridExportNow) {
+      dom.btnGridExportNow.addEventListener('click', () => openExportModal(false));
+    }
+    if (dom.gridPreviewSearchInput) {
+      dom.gridPreviewSearchInput.addEventListener('input', () => {
+        const hasQ = dom.gridPreviewSearchInput.value.trim().length > 0;
+        if (dom.btnClearGridSearch) dom.btnClearGridSearch.classList.toggle('hidden', !hasQ);
+        if (state.mode === 'grid') renderGridPreview();
+      });
+    }
+    if (dom.btnClearGridSearch && dom.gridPreviewSearchInput) {
+      dom.btnClearGridSearch.addEventListener('click', () => {
+        dom.gridPreviewSearchInput.value = '';
+        dom.btnClearGridSearch.classList.add('hidden');
+        if (state.mode === 'grid') renderGridPreview();
+        dom.gridPreviewSearchInput.focus();
+      });
+    }
+    if (dom.gridSizeGroup) {
+      const savedGridSize = (() => { try { return localStorage.getItem('bpg-grid-size') || 'md'; } catch (_) { return 'md'; } })();
+      applyGridCardSize(savedGridSize);
+      dom.gridSizeGroup.querySelectorAll('[data-grid-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sz = btn.getAttribute('data-grid-size') || 'md';
+          applyGridCardSize(sz);
+          try { localStorage.setItem('bpg-grid-size', sz); } catch (_) {}
+        });
+      });
+    }
+    if (dom.btnCloseGridQuickEdit)  dom.btnCloseGridQuickEdit.addEventListener('click',  closeGridQuickEditModal);
+    if (dom.btnCancelGridQuickEdit) dom.btnCancelGridQuickEdit.addEventListener('click', closeGridQuickEditModal);
+    if (dom.btnSaveGridQuickEdit)   dom.btnSaveGridQuickEdit.addEventListener('click',   saveGridQuickEditModal);
+    if (dom.gridQuickEditModal) {
+      dom.gridQuickEditModal.addEventListener('mousedown', e => {
+        if (e.target === dom.gridQuickEditModal) closeGridQuickEditModal();
+      });
+    }
     dom.btnPrevRecord.addEventListener('click',   () => navigateRecord(-1));
     dom.btnNextRecord.addEventListener('click',   () => navigateRecord(1));
 
@@ -671,8 +782,12 @@
         }, { recordHistory: true, dataUI: true, render: true, save: true });
 
         const countAfter = state.excelRows.length;
-        dom.excelStatusBadge.textContent = `${countAfter} Records (Grouped)`;
-        showToast(`បង្រួមឈ្មោះដូចគ្នាបានជោគជ័យ (ពី ${countBefore} មកនៅ ${countAfter} Records)`, 'success');
+        if (countAfter === countBefore) {
+          showToast(`គ្មានឈ្មោះស្ទួនសម្រាប់បង្រួមទេ (${countAfter} ឈ្មោះផ្សេងគ្នាទាំងអស់)`, 'info', 3000);
+        } else {
+          dom.excelStatusBadge.textContent = `${countAfter} Records (Grouped)`;
+          showToast(`បង្រួមឈ្មោះដូចគ្នាបានជោគជ័យ (ពី ${countBefore} មកនៅ ${countAfter} Records)`, 'success');
+        }
       });
     }
 
@@ -821,6 +936,97 @@
       dom.btnApplyQuickPaste.addEventListener('click', handleApplyQuickPaste);
     }
 
+    // 1-Click Gemini Web PDF Helper Modal handlers (Zero API Key)
+    if (dom.btnOpenGeminiPdfHelper) {
+      dom.btnOpenGeminiPdfHelper.addEventListener('click', () => openGeminiPdfHelperModal({ reason: 'manual' }));
+    }
+    if (dom.btnCloseGeminiHelper) {
+      dom.btnCloseGeminiHelper.addEventListener('click', closeGeminiPdfHelperModal);
+    }
+    if (dom.btnCancelGeminiHelper) {
+      dom.btnCancelGeminiHelper.addEventListener('click', closeGeminiPdfHelperModal);
+    }
+    if (dom.geminiPdfHelperModal) {
+      dom.geminiPdfHelperModal.addEventListener('mousedown', e => {
+        if (e.target === dom.geminiPdfHelperModal) closeGeminiPdfHelperModal();
+      });
+    }
+    if (dom.btnCopyAndOpenGemini) {
+      dom.btnCopyAndOpenGemini.addEventListener('click', handleCopyAndOpenGemini);
+    }
+    if (dom.btnCopyGeminiPromptOnly) {
+      dom.btnCopyGeminiPromptOnly.addEventListener('click', handleCopyGeminiPromptOnly);
+    }
+    if (dom.btnPasteFromClipboardGemini) {
+      dom.btnPasteFromClipboardGemini.addEventListener('click', handlePasteFromClipboardGemini);
+    }
+    if (dom.geminiResultTextarea) {
+      dom.geminiResultTextarea.addEventListener('input', updateGeminiLivePreview);
+    }
+    if (dom.geminiFirstRowHeader) {
+      dom.geminiFirstRowHeader.addEventListener('change', updateGeminiLivePreview);
+    }
+    if (dom.btnApplyGeminiResult) {
+      dom.btnApplyGeminiResult.addEventListener('click', handleApplyGeminiResult);
+    }
+    if (dom.btnSwitchGeminiToDriveOcr) {
+      dom.btnSwitchGeminiToDriveOcr.addEventListener('click', () => {
+        closeGeminiPdfHelperModal();
+        openDriveOcrModal();
+      });
+    }
+
+    // Google Drive Khmer Auto-OCR Modal handlers (Zero API Key)
+    if (dom.btnOpenDriveOcrModal) {
+      dom.btnOpenDriveOcrModal.addEventListener('click', openDriveOcrModal);
+    }
+    if (dom.btnCloseDriveOcrModal) {
+      dom.btnCloseDriveOcrModal.addEventListener('click', closeDriveOcrModal);
+    }
+    if (dom.btnCloseDriveOcrModal2) {
+      dom.btnCloseDriveOcrModal2.addEventListener('click', closeDriveOcrModal);
+    }
+    if (dom.driveOcrModal) {
+      dom.driveOcrModal.addEventListener('mousedown', e => {
+        if (e.target === dom.driveOcrModal) closeDriveOcrModal();
+      });
+    }
+    if (dom.btnTestSaveDriveOcr) {
+      dom.btnTestSaveDriveOcr.addEventListener('click', handleTestAndSaveDriveOcr);
+    }
+    if (dom.btnClearDriveOcr) {
+      dom.btnClearDriveOcr.addEventListener('click', handleClearDriveOcr);
+    }
+    if (dom.driveOcrAutoToggle) {
+      dom.driveOcrAutoToggle.addEventListener('change', () => {
+        const cfg = getDriveOcrConfig();
+        if (cfg.url) {
+          saveDriveOcrConfig(cfg.url, dom.driveOcrAutoToggle.checked);
+          showToast(
+            dom.driveOcrAutoToggle.checked
+              ? 'បានបើកដំណើរការ Auto PDF OCR ស្វ័យប្រវត្តិ!'
+              : 'បានផ្អាក Auto PDF OCR ស្វ័យប្រវត្តិ (អាចចុចស្កេនដោយដៃបាន)',
+            'info',
+            2600
+          );
+        }
+      });
+    }
+    if (dom.btnCopyScriptOpenGas) {
+      dom.btnCopyScriptOpenGas.addEventListener('click', handleCopyScriptOpenGas);
+    }
+    if (dom.btnCopyScriptOnly) {
+      dom.btnCopyScriptOnly.addEventListener('click', handleCopyScriptOnly);
+    }
+    if (dom.btnCancelDriveOcrRun) {
+      dom.btnCancelDriveOcrRun.addEventListener('click', () => {
+        driveOcrCancelRequested = true;
+        if (dom.driveOcrProgressText) {
+          dom.driveOcrProgressText.textContent = 'កំពុងបោះបង់ការស្កេន…';
+        }
+      });
+    }
+
     // Export Modal handlers
     if (dom.btnCloseExportModal) {
       dom.btnCloseExportModal.addEventListener('click', () => {
@@ -835,6 +1041,9 @@
     }
     if (dom.btnConfirmExport) {
       dom.btnConfirmExport.addEventListener('click', runBatchExport);
+    }
+    if (dom.btnSendToAutoPoster) {
+      dom.btnSendToAutoPoster.addEventListener('click', sendPostersToAutoPoster);
     }
     dom.btnCancelExport.addEventListener('click', () => {
       state.cancelExport = true;
@@ -982,6 +1191,28 @@
 
     // Escape closes modals / drawers / selection
     if (e.key === 'Escape') {
+      if (dom.gridQuickEditModal && !dom.gridQuickEditModal.classList.contains('hidden')) {
+        closeGridQuickEditModal();
+        return;
+      }
+      if (dom.driveOcrProgressModal && !dom.driveOcrProgressModal.classList.contains('hidden')) {
+        driveOcrCancelRequested = true;
+        return;
+      }
+      if (dom.driveOcrModal && !dom.driveOcrModal.classList.contains('hidden')) {
+        closeDriveOcrModal();
+        return;
+      }
+      const pdfPicker = document.getElementById('pdfPagePickerModal');
+      if (pdfPicker) {
+        if (typeof pdfPicker._cleanup === 'function') pdfPicker._cleanup();
+        pdfPicker.remove();
+        return;
+      }
+      if (dom.geminiPdfHelperModal && !dom.geminiPdfHelperModal.classList.contains('hidden')) {
+        closeGeminiPdfHelperModal();
+        return;
+      }
       const hp = document.getElementById('headerPickerModal');
       if (hp) { hp.remove(); return; }
       if (dom.templatesModal && !dom.templatesModal.classList.contains('hidden')) { dom.templatesModal.classList.add('hidden'); return; }
@@ -1521,30 +1752,265 @@
   }
 
   // ──────────────────────────────────────────────────────────────────────────
-  // Upload Handlers (Template, Excel, Static Photo, Batch Photo Library)
+  // PDF.js Engine (Zero-API Client-Side PDF Template + PDF Table Import)
+  // ──────────────────────────────────────────────────────────────────────────
+  const PDFJS_WORKER_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const PDFJS_CMAP_URL   = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
+
+  function isPdfFile(file) {
+    if (!file) return false;
+    return file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+  }
+
+  function ensurePdfJsReady() {
+    if (!window.pdfjsLib) {
+      showToast('មិនអាចផ្ទុក PDF.js បានទេ (សូមពិនិត្យការភ្ជាប់អ៊ីនធឺណិត រួច Reload ទំព័រ)', 'error', 5000);
+      return null;
+    }
+    if (!window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+    }
+    return window.pdfjsLib;
+  }
+
+  async function loadPdfDocumentFromFile(file) {
+    const pdfjs = ensurePdfJsReady();
+    if (!pdfjs) return null;
+    const arrayBuffer = await file.arrayBuffer();
+    const loadingTask = pdfjs.getDocument({
+      data: new Uint8Array(arrayBuffer),
+      cMapUrl: PDFJS_CMAP_URL,
+      cMapPacked: true
+    });
+    return await loadingTask.promise;
+  }
+
+  async function renderPdfPageToDataUrl(pdf, pageNum, targetMaxDim = 2200, maxScale = 3, mimeType = 'image/png', quality = 0.92) {
+    const page = await pdf.getPage(pageNum);
+    const vp1 = page.getViewport({ scale: 1 });
+    const baseLong = Math.max(vp1.width, vp1.height, 1);
+    const desiredScale = Math.min(maxScale, Math.max(0.5, targetMaxDim / baseLong));
+    const safeScale = Math.min(desiredScale, 3200 / baseLong);
+    const viewport = page.getViewport({ scale: safeScale });
+
+    const canvas = document.createElement('canvas');
+    canvas.width  = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    const ctx = canvas.getContext('2d');
+    // Paint crisp white paper backdrop so transparent PDF backgrounds never turn black
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const dataUrl = mimeType === 'image/jpeg'
+      ? canvas.toDataURL('image/jpeg', quality)
+      : canvas.toDataURL('image/png');
+    return { dataUrl, width: canvas.width, height: canvas.height };
+  }
+
+  function applyUploadedTemplateImage(img, labelPrefix = 'បាន Upload Template') {
+    const w = img.naturalWidth  || 1200;
+    const h = img.naturalHeight || 630;
+    mutateState(() => {
+      state.bgImage          = img;
+      state.isCustomTemplate = true;
+      state.templateWidth    = w;
+      state.templateHeight   = h;
+    }, { recordHistory: false, dataUI: false, render: false, save: true, wizard: true });
+
+    resizeCanvas(state.templateWidth, state.templateHeight);
+    renderCanvas();
+    fitZoomToScreen();
+    if (labelPrefix) showToast(`${labelPrefix} (${w}×${h}px)`, 'success');
+  }
+
+  async function handlePdfTemplateUpload(file) {
+    showToast(`កំពុងអានឯកសារ PDF Template "${file.name}"…`, 'info', 2500);
+    let pdf = null;
+    try {
+      pdf = await loadPdfDocumentFromFile(file);
+      if (!pdf) return;
+
+      if (pdf.numPages === 1) {
+        const rendered = await renderPdfPageToDataUrl(pdf, 1, 2200, 3);
+        const img = new Image();
+        img.onload = () => {
+          applyUploadedTemplateImage(img, 'បាន Upload PDF Template');
+        };
+        img.src = rendered.dataUrl;
+        try { pdf.destroy(); } catch (_) {}
+      } else {
+        showPdfPagePickerModal(pdf, file.name);
+      }
+    } catch (err) {
+      console.error('[PDF Template]', err);
+      if (pdf) { try { pdf.destroy(); } catch (_) {} }
+      showToast('មិនអាចអានឯកសារ PDF Template បានទេ៖ ' + (err.message || err), 'error', 4500);
+    }
+  }
+
+  function showPdfPagePickerModal(pdf, fileName) {
+    const existing = document.getElementById('pdfPagePickerModal');
+    if (existing) {
+      if (typeof existing._cleanup === 'function') existing._cleanup();
+      existing.remove();
+    }
+
+    const totalPages = pdf.numPages;
+    const initialCount = Math.min(totalPages, 24);
+    let destroyed = false;
+    const cleanup = () => {
+      if (!destroyed) {
+        destroyed = true;
+        try { pdf.destroy(); } catch (_) {}
+      }
+    };
+
+    const modal = document.createElement('div');
+    modal.id = 'pdfPagePickerModal';
+    modal.className = 'modal-overlay';
+    modal._cleanup = cleanup;
+
+    modal.innerHTML = `
+      <div class="modal-card modal-large" id="pdfPagePickerCard">
+        <div class="modal-header">
+          <h2><i data-lucide="file-image"></i> ជ្រើសរើសទំព័រ PDF ធ្វើជាផ្ទៃ Poster (${totalPages} ទំព័រ)</h2>
+          <button type="button" class="modal-close" id="pdfPickerClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="pdf-picker-toolbar">
+            <span class="pdf-picker-meta">📄 <strong>${escapeHtml(fileName)}</strong> — ចុចលើទំព័រណាមួយដើម្បីប្រើជា Template</span>
+            <label class="pdf-picker-quality">
+              <span>គុណភាពរូប៖</span>
+              <select id="pdfTemplateQualitySelect" class="naming-bar-select">
+                <option value="1800">ស្ដង់ដារ (2x — លឿន)</option>
+                <option value="2400" selected>ច្បាស់ខ្លាំង (High DPI — ណែនាំ)</option>
+                <option value="3000">Ultra HD (ព្រីនធំ)</option>
+              </select>
+            </label>
+          </div>
+          <div class="pdf-pages-grid" id="pdfPagesGrid"></div>
+          ${totalPages > initialCount ? `
+            <div class="pdf-picker-more">
+              <button type="button" class="btn btn-secondary btn-compact" id="btnLoadMorePdfPages">
+                បង្ហាញទំព័រផ្សេងទៀត (${initialCount} / ${totalPages})
+              </button>
+            </div>` : ''}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="pdfPickerCancel">បោះបង់</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    if (window.lucide) lucide.createIcons();
+
+    const grid = modal.querySelector('#pdfPagesGrid');
+    const qualitySelect = modal.querySelector('#pdfTemplateQualitySelect');
+    let renderedUpTo = 0;
+
+    const closeModal = () => {
+      cleanup();
+      modal.remove();
+    };
+
+    modal.addEventListener('mousedown', e => {
+      if (e.target === modal) closeModal();
+    });
+    modal.querySelector('#pdfPickerClose').addEventListener('click', closeModal);
+    modal.querySelector('#pdfPickerCancel').addEventListener('click', closeModal);
+
+    async function selectPageAsTemplate(pageNum) {
+      if (destroyed) return;
+      const targetDim = parseInt(qualitySelect ? qualitySelect.value : '2400', 10) || 2400;
+      const card = grid.querySelector(`[data-pdf-page="${pageNum}"]`);
+      if (card) card.classList.add('is-loading');
+      showToast(`កំពុងបំប្លែងទំព័រទី ${pageNum} ជា Template ច្បាស់…`, 'info', 2500);
+      try {
+        const rendered = await renderPdfPageToDataUrl(pdf, pageNum, targetDim, 3.2);
+        const img = new Image();
+        img.onload = () => {
+          applyUploadedTemplateImage(img, `បាន Upload PDF ទំព័រទី ${pageNum} ជា Template`);
+          closeModal();
+        };
+        img.src = rendered.dataUrl;
+      } catch (err) {
+        if (card) card.classList.remove('is-loading');
+        showToast('មិនអាច Render ទំព័រ PDF បានទេ៖ ' + err.message, 'error', 4000);
+      }
+    }
+
+    async function renderBatch(fromPage, toPage) {
+      for (let p = fromPage; p <= toPage; p++) {
+        if (destroyed) return;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'pdf-page-card';
+        card.setAttribute('data-pdf-page', String(p));
+        card.innerHTML = `
+          <div class="pdf-page-thumb"><span class="pdf-thumb-loading">ទំព័រ ${p}…</span></div>
+          <div class="pdf-page-label">ទំព័រទី ${p}</div>
+        `;
+        card.addEventListener('click', () => selectPageAsTemplate(p));
+        grid.appendChild(card);
+
+        try {
+          const thumb = await renderPdfPageToDataUrl(pdf, p, 320, 1.2);
+          if (destroyed) return;
+          const thumbWrap = card.querySelector('.pdf-page-thumb');
+          if (thumbWrap) {
+            thumbWrap.innerHTML = `<img src="${thumb.dataUrl}" alt="Page ${p}" />`;
+          }
+        } catch (err) {
+          const thumbWrap = card.querySelector('.pdf-page-thumb');
+          if (thumbWrap) thumbWrap.textContent = `ទំព័រ ${p}`;
+        }
+      }
+      renderedUpTo = toPage;
+      const moreBtn = modal.querySelector('#btnLoadMorePdfPages');
+      if (moreBtn) {
+        if (renderedUpTo >= totalPages) {
+          moreBtn.parentElement.remove();
+        } else {
+          moreBtn.textContent = `បង្ហាញទំព័រផ្សេងទៀត (${renderedUpTo} / ${totalPages})`;
+        }
+      }
+    }
+
+    const moreBtn = modal.querySelector('#btnLoadMorePdfPages');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', () => {
+        const nextEnd = Math.min(totalPages, renderedUpTo + 24);
+        renderBatch(renderedUpTo + 1, nextEnd);
+      });
+    }
+
+    renderBatch(1, initialCount);
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Upload Handlers (Template, Excel/CSV/PDF, Static Photo, Batch Photo Library)
   // ──────────────────────────────────────────────────────────────────────────
   function handleTemplateUpload(e) {
     const file = e.target.files[0];
+    e.target.value = '';
     if (!file) return;
+
+    if (isPdfFile(file)) {
+      handlePdfTemplateUpload(file);
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        state.bgImage          = img;
-        state.isCustomTemplate = true;
-        state.templateWidth    = img.naturalWidth  || 1200;
-        state.templateHeight   = img.naturalHeight || 630;
-        resizeCanvas(state.templateWidth, state.templateHeight);
-        renderCanvas();
-        fitZoomToScreen();
-        updateStepWizard();
-        scheduleSaveState();
-        showToast(`បាន Upload Template (${state.templateWidth}×${state.templateHeight}px)`, 'success');
+        applyUploadedTemplateImage(img, 'បាន Upload Template');
       };
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
-    e.target.value = '';
   }
 
   function compressImageDataUrl(file, maxDim = 1400) {
@@ -1732,11 +2198,1018 @@
   }
 
   // ──────────────────────────────────────────────────────────────────────────
-  // Excel Import & Header Picker (Theme-Safe Light & Dark Mode)
+  // Excel / CSV / PDF Data Import & Header Picker (Theme-Safe Light & Dark Mode)
   // ──────────────────────────────────────────────────────────────────────────
+  function isStandalonePageNumberLine(text) {
+    const t = String(text || '').trim();
+    if (!t) return true;
+    return /^(?:page|ទំព័រ)\s*[0-9០-៩]+(?:\s*(?:of|\/|នៃ)\s*[0-9០-៩]+)?$/i.test(t)
+        || /^[-–—]\s*[0-9០-៩]{1,4}\s*[-–—]$/.test(t);
+  }
+
+  function detectPdfTextQuality(rows, totalNonSpaceChars) {
+    if (totalNonSpaceChars < 20 || !rows.length) {
+      return { isScanned: true, hasEncodingIssues: false };
+    }
+    const sample = rows.slice(0, 60).map(r => r.join(' ')).join('\n');
+    const replacementCount = (sample.match(/\uFFFD/g) || []).length;
+    const puaCount         = (sample.match(/[\uE000-\uF8FF]/g) || []).length;
+    const orphanCoengCount = (sample.match(/\u17D2(?:\s|$)/g) || []).length;
+    const orphanVowelCount = (sample.match(/(?:^|\s)[\u17B6-\u17D3]/g) || []).length;
+    // Detect Limon / ABC legacy Khmer encoding patterns (symbols mixed inside Latin letters)
+    const legacyPatterns   = (sample.match(/[a-zA-Z][<>¨úøñ¤¶§µ¿][a-zA-Z]/g) || []).length;
+
+    const hasEncodingIssues = (
+      replacementCount >= 2 ||
+      puaCount >= 3 ||
+      orphanCoengCount >= 3 ||
+      orphanVowelCount >= 5 ||
+      legacyPatterns >= 4
+    );
+    return { isScanned: false, hasEncodingIssues };
+  }
+
+  async function extractPdfTableData(pdf) {
+    const pageCount = pdf.numPages;
+    const rawPageRows = []; // { pageNum, pageWidth, cells: [{ x, xEnd, xNorm, text }] }
+    let totalNonSpaceChars = 0;
+
+    for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
+      const page = await pdf.getPage(pageNum);
+      const vp = page.getViewport({ scale: 1 });
+      const pageWidth = Math.max(vp.width || 595, 1);
+      const tc = await page.getTextContent();
+
+      const items = [];
+      for (const it of (tc.items || [])) {
+        if (!it || typeof it.str !== 'string') continue;
+        const cleanStr = it.str.normalize('NFC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+        if (!cleanStr.trim()) continue;
+        const tx = it.transform || [1, 0, 0, 1, 0, 0];
+        const x = tx[4];
+        const y = tx[5];
+        const h = Math.max(6, Math.hypot(tx[2], tx[3]) || Math.abs(it.height) || 10);
+        const w = Math.max(0, it.width || 0);
+        totalNonSpaceChars += cleanStr.replace(/\s+/g, '').length;
+        items.push({ str: cleanStr, x, y, h, w, xEnd: x + w });
+      }
+
+      if (!items.length) continue;
+
+      // Adaptive font height for row/column tolerances
+      const heights = items.map(i => i.h).sort((a, b) => a - b);
+      const medianH = heights[Math.floor(heights.length / 2)] || 10;
+      const yTol    = Math.max(3, medianH * 0.45);
+      const colGap  = Math.max(7, medianH * 0.85);
+      const joinTol = Math.max(1.5, medianH * 0.16);
+
+      // Group items into visual rows (top-to-bottom: higher Y first)
+      items.sort((a, b) => (b.y - a.y) || (a.x - b.x));
+      const visualRows = [];
+      for (const item of items) {
+        let bestRow = null;
+        let bestDiff = Infinity;
+        for (const r of visualRows) {
+          const diff = Math.abs(r.y - item.y);
+          if (diff <= yTol && diff < bestDiff) {
+            bestDiff = diff;
+            bestRow = r;
+          }
+        }
+        if (bestRow) {
+          bestRow.items.push(item);
+          bestRow.y = (bestRow.y * (bestRow.items.length - 1) + item.y) / bestRow.items.length;
+        } else {
+          visualRows.push({ y: item.y, items: [item] });
+        }
+      }
+      visualRows.sort((a, b) => b.y - a.y);
+
+      // Merge horizontally adjacent spans within each row into cells
+      for (const vRow of visualRows) {
+        vRow.items.sort((a, b) => a.x - b.x);
+        const cells = [];
+        for (const it of vRow.items) {
+          if (!cells.length) {
+            cells.push({ x: it.x, xEnd: it.xEnd, text: it.str });
+            continue;
+          }
+          const prev = cells[cells.length - 1];
+          const gap = it.x - prev.xEnd;
+          if (gap <= colGap) {
+            const curText = it.str;
+            const prevText = prev.text;
+            const startsWithKhmerMark = /^[\u17B4-\u17DD\u17C6-\u17D3]/.test(curText);
+            const endsWithCoeng = /\u17D2$/.test(prevText);
+            if (gap <= joinTol || startsWithKhmerMark || endsWithCoeng || prevText.endsWith(' ') || curText.startsWith(' ')) {
+              prev.text += curText;
+            } else {
+              prev.text += ' ' + curText;
+            }
+            prev.xEnd = Math.max(prev.xEnd, it.xEnd);
+          } else {
+            cells.push({ x: it.x, xEnd: it.xEnd, text: it.str });
+          }
+        }
+
+        const cleanedCells = cells
+          .map(c => ({ x: c.x, xEnd: c.xEnd, xNorm: c.x / pageWidth, text: c.text.replace(/\s{2,}/g, ' ').trim() }))
+          .filter(c => c.text.length > 0);
+
+        if (!cleanedCells.length) continue;
+        if (cleanedCells.length === 1 && isStandalonePageNumberLine(cleanedCells[0].text)) continue;
+
+        rawPageRows.push({ pageNum, pageWidth, cells: cleanedCells });
+      }
+    }
+
+    if (!rawPageRows.length) {
+      return { rows: [], pageCount, totalNonSpaceChars, isScanned: true, hasEncodingIssues: false };
+    }
+
+    // Build canonical X-column anchors across multi-column rows
+    const anchorSamples = [];
+    rawPageRows.forEach(r => {
+      if (r.cells.length >= 2) {
+        r.cells.forEach(c => anchorSamples.push(c.xNorm));
+      }
+    });
+    anchorSamples.sort((a, b) => a - b);
+
+    const clusters = [];
+    const clusterTol = 0.028; // ~2.8% of page width
+    for (const xNorm of anchorSamples) {
+      const last = clusters[clusters.length - 1];
+      if (last && (xNorm - last.mean) <= clusterTol) {
+        last.sum += xNorm;
+        last.count += 1;
+        last.mean = last.sum / last.count;
+      } else {
+        clusters.push({ sum: xNorm, count: 1, mean: xNorm });
+      }
+    }
+
+    // Keep significant anchors if we have many noisy clusters
+    let colAnchors = clusters.map(c => c.mean);
+    if (colAnchors.length > 12) {
+      const minHits = Math.max(2, Math.floor(rawPageRows.length * 0.08));
+      const strong = clusters.filter(c => c.count >= minHits).map(c => c.mean);
+      if (strong.length >= 2) colAnchors = strong;
+    }
+
+    let matrix = [];
+    if (colAnchors.length >= 2) {
+      const numCols = colAnchors.length;
+      const mappedRows = rawPageRows.map(r => {
+        const arr = new Array(numCols).fill('');
+        if (r.cells.length === 1) {
+          // Single-cell banner/title line → place in column 0 so Header Picker can preview/skip it
+          arr[0] = r.cells[0].text;
+          return { pageNum: r.pageNum, arr };
+        }
+        for (const c of r.cells) {
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let i = 0; i < numCols; i++) {
+            const d = Math.abs(c.xNorm - colAnchors[i]);
+            if (d < bestDist) { bestDist = d; bestIdx = i; }
+          }
+          if (!arr[bestIdx]) {
+            arr[bestIdx] = c.text;
+          } else if (bestIdx + 1 < numCols && !arr[bestIdx + 1] && c.xNorm >= colAnchors[bestIdx]) {
+            arr[bestIdx + 1] = c.text;
+          } else {
+            arr[bestIdx] = `${arr[bestIdx]} ${c.text}`;
+          }
+        }
+        return { pageNum: r.pageNum, arr };
+      });
+
+      // Deduplicate repeated table header rows on pages 2+
+      let firstHeaderSig = '';
+      for (let i = 0; i < Math.min(mappedRows.length, 6); i++) {
+        const nonEmpty = mappedRows[i].arr.filter(Boolean).length;
+        if (nonEmpty >= 2) {
+          firstHeaderSig = mappedRows[i].arr.map(v => v.trim()).join('|');
+          break;
+        }
+      }
+      const deduped = mappedRows.filter((item, idx) => {
+        if (idx > 0 && item.pageNum > 1 && firstHeaderSig) {
+          const sig = item.arr.map(v => v.trim()).join('|');
+          if (sig === firstHeaderSig) return false;
+        }
+        return true;
+      });
+
+      // Drop completely empty columns
+      const nonEmptyCols = [];
+      for (let c = 0; c < numCols; c++) {
+        if (deduped.some(item => item.arr[c] && item.arr[c].trim())) {
+          nonEmptyCols.push(c);
+        }
+      }
+      matrix = deduped.map(item => nonEmptyCols.map(c => item.arr[c] || ''));
+    } else {
+      // Single-column PDF list: detect numbered lines like "1. សុខ សាន្ត" or "១. ចាន់ ដារ៉ា"
+      const lines = rawPageRows.map(r => r.cells.map(c => c.text).join(' ').trim()).filter(Boolean);
+      const numberedRe = /^([0-9០-៩]{1,5})\s*[.\)\-:៖]\s+(.+)$/;
+      const numberedHits = lines.filter(l => numberedRe.test(l)).length;
+      if (lines.length >= 2 && numberedHits >= Math.ceil(lines.length * 0.6)) {
+        matrix = lines.map(l => {
+          const m = l.match(numberedRe);
+          return m ? [m[1].trim(), m[2].trim()] : ['', l];
+        });
+      } else {
+        matrix = lines.map(l => [l]);
+      }
+    }
+
+    const quality = detectPdfTextQuality(matrix, totalNonSpaceChars);
+    return {
+      rows: matrix,
+      pageCount,
+      totalNonSpaceChars,
+      isScanned: quality.isScanned,
+      hasEncodingIssues: quality.hasEncodingIssues
+    };
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Google Drive Khmer Auto-OCR Bridge (Official Google Apps Script, Zero API Key)
+  // ──────────────────────────────────────────────────────────────────────────
+  const DRIVE_OCR_URL_KEY  = 'bpg-drive-ocr-url';
+  const DRIVE_OCR_AUTO_KEY = 'bpg-drive-ocr-auto';
+  const DRIVE_OCR_MAX_PAGES = 15;
+  let lastUploadedPdfFile = null;
+  let driveOcrCancelRequested = false;
+
+  const GOOGLE_APPS_SCRIPT_OCR_CODE = `/**
+ * Bulk Poster Generator — Free Google Drive Khmer OCR Auto-Bridge (Zero API Key)
+ * វិធីដំឡើង៖ 1) Paste ចូល script.google.com  2) Services (+) -> Drive API -> Add
+ *           3) Deploy -> New deployment -> Web app -> Who has access: Anyone -> Copy URL
+ */
+function doGet(e) {
+  var driveReady = (typeof Drive !== 'undefined') &&
+    Drive.Files &&
+    (typeof Drive.Files.create === 'function' || typeof Drive.Files.insert === 'function');
+
+  return jsonResponse({
+    ok: true,
+    service: 'bulk-poster-khmer-ocr',
+    version: '1.0.0',
+    driveReady: driveReady,
+    driveApiVersion: driveReady ? (typeof Drive.Files.create === 'function' ? 'v3' : 'v2') : 'none'
+  });
+}
+
+function doPost(e) {
+  var tempFileId = null;
+  try {
+    if (typeof Drive === 'undefined' || !Drive.Files) {
+      return jsonResponse({
+        ok: false,
+        error: 'មិនទាន់បានបើក Drive API ទេ! សូមចូល Google Apps Script -> Services (+) -> Drive API -> Add រួច Deploy ម្ដងទៀត។'
+      });
+    }
+
+    var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
+    if (!rawBody) return jsonResponse({ ok: false, error: 'គ្មានទិន្នន័យបញ្ជូនមកទេ។' });
+
+    var payload = JSON.parse(rawBody);
+    var base64Data = payload.base64 || '';
+    var mimeType = payload.mimeType || 'image/jpeg';
+    var fileName = payload.fileName || 'page_ocr.jpg';
+    var ocrLang = payload.ocrLanguage || 'km';
+    if (!base64Data) return jsonResponse({ ok: false, error: 'គ្មានទិន្នន័យរូបភាពទេ។' });
+
+    var commaIdx = base64Data.indexOf(',');
+    if (commaIdx !== -1 && base64Data.indexOf('data:') === 0) {
+      base64Data = base64Data.substring(commaIdx + 1);
+    }
+
+    var bytes = Utilities.base64Decode(base64Data);
+    var blob = Utilities.newBlob(bytes, mimeType, fileName);
+
+    var created = null;
+    if (typeof Drive.Files.create === 'function') {
+      created = Drive.Files.create(
+        { name: 'bpg_ocr_temp_' + new Date().getTime(), mimeType: 'application/vnd.google-apps.document' },
+        blob,
+        { ocrLanguage: ocrLang }
+      );
+    } else if (typeof Drive.Files.insert === 'function') {
+      created = Drive.Files.insert(
+        { title: 'bpg_ocr_temp_' + new Date().getTime(), mimeType: 'application/vnd.google-apps.document' },
+        blob,
+        { ocr: true, ocrLanguage: ocrLang }
+      );
+    } else {
+      return jsonResponse({ ok: false, error: 'សូមបើក Drive API ក្នុង Services (+)។' });
+    }
+
+    tempFileId = created && created.id ? created.id : null;
+    if (!tempFileId) return jsonResponse({ ok: false, error: 'Google Drive មិនអាចបង្កើតឯកសារ OCR បានទេ។' });
+
+    var doc = DocumentApp.openById(tempFileId);
+    var body = doc.getBody();
+    var tableRows = [];
+    var textLines = [];
+
+    var numChildren = body.getNumChildren();
+    for (var i = 0; i < numChildren; i++) {
+      var child = body.getChild(i);
+      var type = child.getType();
+      if (type === DocumentApp.ElementType.TABLE) {
+        var table = child.asTable();
+        for (var r = 0; r < table.getNumRows(); r++) {
+          var tr = table.getRow(r);
+          var rowVals = [];
+          for (var c = 0; c < tr.getNumCells(); c++) {
+            rowVals.push(tr.getCell(c).getText().replace(/\\s+/g, ' ').trim());
+          }
+          if (rowVals.some(function (v) { return v.length > 0; })) tableRows.push(rowVals);
+        }
+      } else if (type === DocumentApp.ElementType.PARAGRAPH) {
+        pushCleanLines(textLines, child.asParagraph().getText());
+      } else if (type === DocumentApp.ElementType.LIST_ITEM) {
+        pushCleanLines(textLines, child.asListItem().getText());
+      }
+    }
+
+    return jsonResponse({
+      ok: true,
+      engine: 'google-drive-ocr',
+      tableRows: tableRows,
+      textLines: textLines,
+      fullText: body.getText() || ''
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: (err && err.message) ? err.message : String(err) });
+  } finally {
+    if (tempFileId) {
+      try {
+        if (typeof Drive !== 'undefined' && Drive.Files && typeof Drive.Files.remove === 'function') {
+          Drive.Files.remove(tempFileId);
+        } else if (typeof Drive !== 'undefined' && Drive.Files && typeof Drive.Files.delete === 'function') {
+          Drive.Files.delete(tempFileId);
+        } else {
+          DriveApp.getFileById(tempFileId).setTrashed(true);
+        }
+      } catch (e2) {
+        try { DriveApp.getFileById(tempFileId).setTrashed(true); } catch (_) {}
+      }
+    }
+  }
+}
+
+function pushCleanLines(arr, rawText) {
+  if (!rawText) return;
+  var parts = String(rawText).split(/\\r?\\n/);
+  for (var i = 0; i < parts.length; i++) {
+    var line = parts[i].replace(/\\u00A0/g, ' ').trim();
+    if (line.length > 0) arr.push(line);
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+  function getDriveOcrConfig() {
+    try {
+      const url = (localStorage.getItem(DRIVE_OCR_URL_KEY) || '').trim();
+      const autoRaw = localStorage.getItem(DRIVE_OCR_AUTO_KEY);
+      const autoEnabled = autoRaw === null ? true : autoRaw === 'true';
+      return { url, autoEnabled };
+    } catch (_) {
+      return { url: '', autoEnabled: true };
+    }
+  }
+
+  function saveDriveOcrConfig(url, autoEnabled = true) {
+    try {
+      const cleanUrl = String(url || '').trim();
+      if (cleanUrl) {
+        localStorage.setItem(DRIVE_OCR_URL_KEY, cleanUrl);
+        localStorage.setItem(DRIVE_OCR_AUTO_KEY, autoEnabled ? 'true' : 'false');
+      } else {
+        localStorage.removeItem(DRIVE_OCR_URL_KEY);
+        localStorage.removeItem(DRIVE_OCR_AUTO_KEY);
+      }
+    } catch (_) {}
+    updateDriveOcrUI();
+  }
+
+  function updateDriveOcrUI() {
+    const cfg = getDriveOcrConfig();
+    const isConnected = !!cfg.url;
+
+    if (dom.btnOpenDriveOcrModal) {
+      dom.btnOpenDriveOcrModal.classList.toggle('drive-ocr-connected', isConnected);
+    }
+    if (dom.driveOcrBtnLabel) {
+      dom.driveOcrBtnLabel.textContent = isConnected
+        ? (cfg.autoEnabled ? 'Auto OCR: ON' : 'Auto OCR: Ready')
+        : 'Auto OCR';
+    }
+    if (dom.driveOcrUrlInput && dom.driveOcrUrlInput.value !== cfg.url) {
+      dom.driveOcrUrlInput.value = cfg.url;
+    }
+    if (dom.driveOcrAutoToggle) {
+      dom.driveOcrAutoToggle.checked = cfg.autoEnabled;
+    }
+    if (dom.btnClearDriveOcr) {
+      dom.btnClearDriveOcr.classList.toggle('hidden', !isConnected);
+    }
+    if (dom.driveOcrStatusBar) {
+      dom.driveOcrStatusBar.classList.toggle('is-connected', isConnected);
+    }
+    if (dom.driveOcrStatusTitle && dom.driveOcrStatusDesc) {
+      if (isConnected) {
+        dom.driveOcrStatusTitle.textContent = cfg.autoEnabled
+          ? '✅ បានភ្ជាប់ Google Drive Khmer Auto-OCR រួចរាល់ (Auto: ON)'
+          : '✅ បានភ្ជាប់ Google Drive Khmer OCR រួចរាល់ (Manual Mode)';
+        dom.driveOcrStatusDesc.textContent = 'ពេលបង Import PDF ស្កេន ឬ PDF ខ្មែរខូចពី Excel/Word App នឹងស្កេនដោយ Google Drive OCR ផ្លូវការស្វ័យប្រវត្តិ ដោយមិនប្រើ Gemini API Key!';
+      } else {
+        dom.driveOcrStatusTitle.textContent = 'មិនទាន់បានភ្ជាប់ Google Drive OCR ទេ';
+        dom.driveOcrStatusDesc.textContent = 'ដំឡើងតែម្ដងគត់ (២ នាទី) លើគណនី Google ផ្ទាល់ខ្លួន → ចាប់ពីពេលនោះ Upload PDF ខ្មែរណាក៏អានស្វ័យប្រវត្តិ ១០០% ដោយគ្មាន Gemini API Key!';
+      }
+    }
+    if (dom.driveOcrScriptCodePreview && !dom.driveOcrScriptCodePreview.textContent) {
+      dom.driveOcrScriptCodePreview.textContent = GOOGLE_APPS_SCRIPT_OCR_CODE;
+    }
+  }
+
+  function openDriveOcrModal() {
+    if (!dom.driveOcrModal) return;
+    updateDriveOcrUI();
+    if (dom.driveOcrTestFeedback) {
+      dom.driveOcrTestFeedback.classList.add('hidden');
+      dom.driveOcrTestFeedback.innerHTML = '';
+    }
+    dom.driveOcrModal.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function closeDriveOcrModal() {
+    if (dom.driveOcrModal) dom.driveOcrModal.classList.add('hidden');
+  }
+
+  function showDriveOcrFeedback(type, htmlMsg) {
+    if (!dom.driveOcrTestFeedback) return;
+    dom.driveOcrTestFeedback.className = `drive-ocr-feedback is-${type}`;
+    dom.driveOcrTestFeedback.innerHTML = htmlMsg;
+    dom.driveOcrTestFeedback.classList.remove('hidden');
+  }
+
+  async function handleCopyScriptOpenGas() {
+    const copied = await copyTextToClipboard(GOOGLE_APPS_SCRIPT_OCR_CODE);
+    window.open('https://script.google.com/home/start', '_blank', 'noopener');
+    if (copied) {
+      showToast('បាន Copy កូដ Google Apps Script & បើក script.google.com ហើយ! សូមចុច New project រួច Ctrl+V', 'success', 5500);
+    } else {
+      showToast('បានបើក script.google.com ហើយ — សូម Copy កូដពីប្រអប់ខាងក្រោម', 'warning', 4500);
+    }
+  }
+
+  async function handleCopyScriptOnly() {
+    const copied = await copyTextToClipboard(GOOGLE_APPS_SCRIPT_OCR_CODE);
+    if (copied) {
+      showToast('បាន Copy កូដ Google Apps Script ចូល Clipboard រួចរាល់!', 'success', 3000);
+    } else {
+      showToast('មិនអាច Copy ស្វ័យប្រវត្តិបានទេ សូមបើកឯកសារ google-apps-script-ocr.gs', 'warning', 3500);
+    }
+  }
+
+  function handleClearDriveOcr() {
+    saveDriveOcrConfig('', true);
+    if (dom.driveOcrUrlInput) dom.driveOcrUrlInput.value = '';
+    showDriveOcrFeedback('info', 'បានលុប URL និងផ្ដាច់ការភ្ជាប់ Google Drive Auto-OCR រួចរាល់។');
+    showToast('បានលុបការភ្ជាប់ Google Drive Auto-OCR ហើយ', 'info', 2500);
+  }
+
+  async function handleTestAndSaveDriveOcr() {
+    const rawUrl = dom.driveOcrUrlInput ? dom.driveOcrUrlInput.value.trim() : '';
+    const autoEnabled = dom.driveOcrAutoToggle ? dom.driveOcrAutoToggle.checked : true;
+
+    if (!rawUrl) {
+      showDriveOcrFeedback('error', '❌ សូមបិទភ្ជាប់ Web App URL ពី Google Apps Script ជាមុនសិន។');
+      return;
+    }
+    if (/\/edit(\?|$|#)/i.test(rawUrl)) {
+      showDriveOcrFeedback('error', '❌ នេះជា Link កែកូដ (<code>/edit</code>) មិនមែន Web App URL ទេ! សូមចុច <strong>Deploy → New deployment → Web app</strong> ហើយ Copy Link ដែលចុះបញ្ចប់ដោយ <code>/exec</code>។');
+      return;
+    }
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(rawUrl) && !/^https?:\/\/localhost[:/]/i.test(rawUrl) && !/^https?:\/\/127\.0\.0\.1[:/]/i.test(rawUrl)) {
+      showDriveOcrFeedback('warn', '⚠️ URL នេះហាក់មិនមែនជា Link <code>https://script.google.com/macros/s/.../exec</code> ទេ — កំពុងសាកតេស្តការភ្ជាប់…');
+    } else {
+      showDriveOcrFeedback('info', '⏳ កំពុងតេស្តការភ្ជាប់ទៅ Google Apps Script របស់អ្នក…');
+    }
+
+    if (dom.btnTestSaveDriveOcr) dom.btnTestSaveDriveOcr.disabled = true;
+
+    try {
+      const res = await fetch(rawUrl, { method: 'GET', redirect: 'follow' });
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (_) {}
+
+      if (!data || !data.ok) {
+        const isLoginHtml = /<html|accounts\.google\.com|ServiceLogin/i.test(text);
+        if (isLoginHtml) {
+          showDriveOcrFeedback(
+            'error',
+            '❌ Google ទាមទារឱ្យ Login — សូមចូល Apps Script → <strong>Deploy → Manage deployments → ✏️ កែ → Who has access: ជ្រើស "Anyone"</strong> រួចចុច Deploy ម្ដងទៀត!'
+          );
+        } else {
+          showDriveOcrFeedback(
+            'error',
+            `❌ ការឆ្លើយតបមិនត្រឹមត្រូវ (HTTP ${res.status}) — សូមពិនិត្យថាបងបាន Paste កូដ <code>google-apps-script-ocr.gs</code> ពេញលេញ និង Deploy ត្រឹមត្រូវ។`
+          );
+        }
+        return;
+      }
+
+      if (!data.driveReady) {
+        showDriveOcrFeedback(
+          'warn',
+          '⚠️ ភ្ជាប់ Web App URL បានហើយ ប៉ុន្តែ<strong>ភ្លេចបើក Drive API</strong>! សូមចូល Apps Script → របារឆ្វេងចុច <strong>Services (+)</strong> → ជ្រើស <strong>Drive API</strong> → ចុច <strong>Add</strong> → រួចចុច <strong>Deploy → New deployment</strong> ម្ដងទៀត។'
+        );
+        return;
+      }
+
+      saveDriveOcrConfig(rawUrl, autoEnabled);
+
+      let extraBtnHtml = '';
+      if (lastUploadedPdfFile) {
+        extraBtnHtml = ` <button type="button" class="btn btn-primary btn-compact" id="btnRescanLastPdfNow" style="margin-left:8px;">⚡ ស្កេន "${escapeHtml(lastUploadedPdfFile.name)}" ភ្លាម!</button>`;
+      }
+      showDriveOcrFeedback(
+        'success',
+        `✅ <strong>ភ្ជាប់ជោគជ័យ!</strong> Google Drive API (${escapeHtml(data.driveApiVersion || 'v3')}) ត្រៀមរួចរាល់ — ចាប់ពីពេលនេះ Import PDF ខ្មែរនឹងអានស្វ័យប្រវត្តិ ១០០%!${extraBtnHtml}`
+      );
+      showToast('ភ្ជាប់ Google Drive Khmer Auto-OCR ជោគជ័យ!', 'success', 4000);
+
+      const rescanBtn = document.getElementById('btnRescanLastPdfNow');
+      if (rescanBtn && lastUploadedPdfFile) {
+        rescanBtn.addEventListener('click', () => {
+          closeDriveOcrModal();
+          runDriveOcrFromFile(lastUploadedPdfFile);
+        });
+      }
+    } catch (err) {
+      console.error('[Drive OCR Test]', err);
+      showDriveOcrFeedback(
+        'error',
+        `❌ មិនអាចភ្ជាប់ទៅ URL នេះបានទេ (${escapeHtml(err.message || 'Network/CORS Error')}) — សូមពិនិត្យអ៊ីនធឺណិត និងពិនិត្យថាត្រង់ <strong>Who has access</strong> បានជ្រើស <strong>"Anyone"</strong> ហើយ!`
+      );
+    } finally {
+      if (dom.btnTestSaveDriveOcr) dom.btnTestSaveDriveOcr.disabled = false;
+    }
+  }
+
+  function cleanOcrBorderArtifacts(line) {
+    return String(line || '')
+      .normalize('NFC')
+      .replace(/\u00A0/g, ' ')
+      .replace(/^[\|\[\]¦│┃]+\s*/, '')
+      .replace(/\s*[\|\[\]¦│┃]+$/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function reconstructSequentialOcrTable(rawLines) {
+    const cleaned = rawLines.map(cleanOcrBorderArtifacts).filter(Boolean);
+    if (cleaned.length < 3) return null;
+
+    const numberedRe = /^([0-9០-៩]{1,4})(?:\s*[.\)\-:៖]\s*|\s+)(.+)$/;
+    const summaryStopRe = /^(?:សរុប|សរុបរួម|សរុបទាំងអស់|total|grand\s*total|subtotal|sum)(?:\s|:|៖|$)/i;
+    const isKhmerNumStr = s => /[០-៩]/.test(s);
+
+    // Collect every line that starts with a positive integer + text
+    const candidates = [];
+    for (let i = 0; i < cleaned.length; i++) {
+      const m = cleaned[i].match(numberedRe);
+      if (!m) continue;
+      const rawNum = m[1].trim();
+      const num = parseInt(toLatinDigits(rawNum), 10);
+      const rest = m[2].trim();
+      if (!Number.isFinite(num) || num <= 0 || num > 9999 || !rest) continue;
+      candidates.push({
+        idx: i,
+        rawNum,
+        num,
+        rest,
+        isKhmer: isKhmerNumStr(rawNum)
+      });
+    }
+
+    if (candidates.length < 3) return null;
+
+    // Determine dominant digit script among candidates with num >= 2 (avoids bias from repeated "1 ..." quantity cells)
+    const gt1 = candidates.filter(c => c.num >= 2 && c.num <= 200);
+    const khCount = gt1.filter(c => c.isKhmer).length;
+    const latCount = gt1.length - khCount;
+    const preferKhmerScript = khCount > 0 && khCount >= latCount;
+
+    // Find best start candidate (prefer num === 1 with matching script & real text, followed by num === 2)
+    let startCand = null;
+    const ones = candidates.filter(c => c.num === 1);
+    for (const c of ones) {
+      const hasTwoAfter = candidates.some(x => x.idx > c.idx && x.num === 2 && (!preferKhmerScript || x.isKhmer === preferKhmerScript));
+      if (!hasTwoAfter) continue;
+      if (!startCand) {
+        startCand = c;
+      } else {
+        const curMatch = c.isKhmer === preferKhmerScript && c.rest.length >= 3;
+        const bestMatch = startCand.isKhmer === preferKhmerScript && startCand.rest.length >= 3;
+        if (curMatch && !bestMatch) startCand = c;
+      }
+    }
+
+    // Fallback: sequential list not starting at 1 (e.g. page 2 starting at 31)
+    if (!startCand) {
+      for (const c of candidates) {
+        const hasNext1 = candidates.some(x => x.idx > c.idx && x.num === c.num + 1);
+        const hasNext2 = candidates.some(x => x.idx > c.idx && x.num === c.num + 2);
+        if (hasNext1 && hasNext2) {
+          startCand = c;
+          break;
+        }
+      }
+    }
+    if (!startCand) return null;
+
+    const seqKhmer = startCand.isKhmer;
+
+    // Build monotonically increasing sequence of record anchors
+    const anchors = [startCand];
+    let lastSeq = startCand.num;
+    let stopLineIdx = cleaned.length;
+
+    for (let i = startCand.idx + 1; i < cleaned.length; i++) {
+      if (anchors.length >= 2 && summaryStopRe.test(cleaned[i])) {
+        stopLineIdx = i;
+        break;
+      }
+
+      const cand = candidates.find(c => c.idx === i);
+      if (!cand) continue;
+
+      const delta = cand.num - lastSeq;
+      if (delta === 1) {
+        // Guard against a quantity cell like "2 ត្រៃ" right before real Khmer row "២ ឧបាសិកា..."
+        if (cand.isKhmer !== seqKhmer) {
+          const betterSoon = candidates.some(x =>
+            x.idx > i && x.idx <= i + 6 && x.num === lastSeq + 1 && x.isKhmer === seqKhmer
+          );
+          if (betterSoon) continue;
+        }
+        anchors.push(cand);
+        lastSeq = cand.num;
+      } else if (delta > 1 && delta <= 3 && cand.rest.length >= 3) {
+        // Allow small OCR skip only if exact next number doesn't appear right after
+        const exactSoon = candidates.some(x =>
+          x.idx > i && x.idx <= i + 6 && x.num === lastSeq + 1
+        );
+        if (exactSoon) continue;
+        if (cand.isKhmer !== seqKhmer && preferKhmerScript) continue;
+        anchors.push(cand);
+        lastSeq = cand.num;
+      }
+    }
+
+    if (anchors.length < 3) return null;
+
+    // Infer header labels from lines appearing before record #1
+    const preLines = cleaned.slice(0, startCand.idx);
+    let col1Header = seqKhmer ? 'ល.រ' : 'No';
+    let col2Header = seqKhmer ? 'គោត្តនាម-នាម' : 'Name';
+
+    for (const pl of preLines) {
+      if (/^(?:ល\.?\s*រ|លេខរៀង|no\.?|#)$/i.test(pl)) {
+        col1Header = pl;
+      } else if (/^(?:គោត្តនាម[\s\-]*នាម|គោត្តនាម|ឈ្មោះ|full\s*name|name)$/i.test(pl)) {
+        col2Header = pl;
+      }
+    }
+
+    // Group trailing lines between anchor[k] and anchor[k+1] into wrapped name continuation vs extra items
+    const statusOnlyRe = /^(?:yes|no|paid|unpaid|ok|x|✓|✔|បាទ|ចាស|រួច)$/i;
+    const records = [];
+    let hasAnyExtras = false;
+
+    for (let k = 0; k < anchors.length; k++) {
+      const cur = anchors[k];
+      const nextIdx = (k + 1 < anchors.length) ? anchors[k + 1].idx : stopLineIdx;
+
+      let fullName = cur.rest;
+      const extras = [];
+      let seenExtra = false;
+
+      for (let j = cur.idx + 1; j < nextIdx; j++) {
+        const sub = cleaned[j];
+        if (!sub || summaryStopRe.test(sub)) break;
+
+        const hasDigits = /[0-9០-៩]/.test(sub);
+        const isPureTextContinuation = !seenExtra && !hasDigits && !statusOnlyRe.test(sub) && sub.length >= 2;
+        if (isPureTextContinuation) {
+          fullName = `${fullName} ${sub}`.replace(/\s+/g, ' ').trim();
+        } else {
+          seenExtra = true;
+          extras.push(sub);
+        }
+      }
+
+      const extraText = extras.join(' • ');
+      if (extraText) hasAnyExtras = true;
+      records.push({ num: cur.rawNum, name: fullName, extra: extraText });
+    }
+
+    const headerRow = hasAnyExtras
+      ? [col1Header, col2Header, seqKhmer ? 'ព័ត៌មានបន្ថែម' : 'Details']
+      : [col1Header, col2Header];
+
+    const dataRows = records.map(r => (hasAnyExtras ? [r.num, r.name, r.extra] : [r.num, r.name]));
+    return [headerRow, ...dataRows];
+  }
+
+  function normalizeDriveOcrPagesToMatrix(pageResults) {
+    const allTableRows = [];
+    const allTextLines = [];
+
+    pageResults.forEach((p, pageIdx) => {
+      if (Array.isArray(p.tableRows) && p.tableRows.length) {
+        p.tableRows.forEach(r => {
+          if (Array.isArray(r) && r.some(c => String(c || '').trim())) {
+            allTableRows.push({ pageIdx, row: r.map(c => String(c || '').normalize('NFC').trim()) });
+          }
+        });
+      }
+      const lines = Array.isArray(p.textLines) && p.textLines.length
+        ? p.textLines
+        : String(p.fullText || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      lines.forEach(l => {
+        const clean = String(l || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+        if (clean && !isStandalonePageNumberLine(clean)) {
+          allTextLines.push({ pageIdx, line: clean });
+        }
+      });
+    });
+
+    // Prefer native Google Doc Tables if Google OCR recognized a multi-column table
+    const multiColTableRows = allTableRows.filter(item => item.row.length >= 2);
+    if (multiColTableRows.length >= 2) {
+      const maxCols = Math.max(...allTableRows.map(item => item.row.length));
+      const padded = allTableRows.map(item => {
+        const arr = [...item.row];
+        while (arr.length < maxCols) arr.push('');
+        return { pageIdx: item.pageIdx, arr };
+      });
+      // Deduplicate repeated header on pages 2+
+      const firstHeaderSig = padded[0] ? padded[0].arr.join('|') : '';
+      const deduped = padded.filter((item, idx) => {
+        if (idx > 0 && item.pageIdx > 0 && firstHeaderSig && item.arr.join('|') === firstHeaderSig) return false;
+        return true;
+      });
+      return deduped.map(item => item.arr);
+    }
+
+    if (!allTextLines.length) return [];
+
+    // Tab-separated lines
+    const rawLines = allTextLines.map(x => x.line);
+    const tabHits = rawLines.filter(l => l.includes('\t')).length;
+    if (tabHits >= Math.max(2, Math.ceil(rawLines.length * 0.4))) {
+      const splitRows = rawLines.map(l => l.split('\t').map(c => c.trim()));
+      const maxCols = Math.max(...splitRows.map(r => r.length));
+      return splitRows.map(r => { while (r.length < maxCols) r.push(''); return r; });
+    }
+
+    // Smart Sequential Numbered-Table Reconstructor (handles vertical OCR cells, wrapped names, pipe borders & totals)
+    const reconstructed = reconstructSequentialOcrTable(rawLines);
+    if (reconstructed && reconstructed.length >= 4) {
+      return reconstructed;
+    }
+
+    // Fallback: simple numbered Cambodian / Latin rows (e.g. short 2-item list)
+    const numberedRe = /^([0-9០-៩]{1,4})(?:\s*[.\)\-:៖]\s*|\s+)(.+)$/;
+    const cleanedFallback = rawLines.map(cleanOcrBorderArtifacts).filter(Boolean);
+    const numberedHits = cleanedFallback.filter(l => numberedRe.test(l)).length;
+    if (cleanedFallback.length >= 2 && numberedHits >= Math.ceil(cleanedFallback.length * 0.35)) {
+      return cleanedFallback.map(l => {
+        const m = l.match(numberedRe);
+        if (m) return [m[1].trim(), m[2].trim()];
+        return ['', l];
+      });
+    }
+
+    return cleanedFallback.map(l => [l]);
+  }
+
+  function showDriveOcrProgress(text, percent) {
+    if (dom.driveOcrProgressModal) dom.driveOcrProgressModal.classList.remove('hidden');
+    if (dom.driveOcrProgressText && text) dom.driveOcrProgressText.textContent = text;
+    if (dom.driveOcrProgressBar && typeof percent === 'number') {
+      dom.driveOcrProgressBar.style.width = `${Math.max(4, Math.min(100, Math.round(percent)))}%`;
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function hideDriveOcrProgress() {
+    if (dom.driveOcrProgressModal) dom.driveOcrProgressModal.classList.add('hidden');
+  }
+
+  async function runGoogleDriveOcrOnPdf(file, pdf, thumbDataUrl = '') {
+    const cfg = getDriveOcrConfig();
+    if (!cfg.url) {
+      openDriveOcrModal();
+      return { ok: false, reason: 'not_configured' };
+    }
+
+    driveOcrCancelRequested = false;
+    const totalPages = pdf.numPages;
+    const pagesToScan = Math.min(totalPages, DRIVE_OCR_MAX_PAGES);
+    const pageResults = [];
+
+    showDriveOcrProgress(`កំពុងរៀបចំស្កេន PDF (${pagesToScan} ទំព័រ) តាម Google Drive Khmer OCR…`, 8);
+
+    try {
+      for (let pageNum = 1; pageNum <= pagesToScan; pageNum++) {
+        if (driveOcrCancelRequested) {
+          hideDriveOcrProgress();
+          showToast('បានបោះបង់ការស្កេន Google Drive Auto-OCR', 'info', 2500);
+          return { ok: false, reason: 'cancelled' };
+        }
+
+        const renderPct = ((pageNum - 0.65) / pagesToScan) * 100;
+        showDriveOcrProgress(
+          `កំពុងបំប្លែងទំព័រទី ${pageNum} / ${pagesToScan} ជារូបភាពច្បាស់ High-DPI…`,
+          renderPct
+        );
+        const rendered = await renderPdfPageToDataUrl(pdf, pageNum, 2000, 2.5, 'image/jpeg', 0.92);
+
+        if (driveOcrCancelRequested) {
+          hideDriveOcrProgress();
+          showToast('បានបោះបង់ការស្កេន Google Drive Auto-OCR', 'info', 2500);
+          return { ok: false, reason: 'cancelled' };
+        }
+
+        const ocrPct = ((pageNum - 0.25) / pagesToScan) * 100;
+        showDriveOcrProgress(
+          `⚡ កំពុងស្កេនអក្សរខ្មែរទំព័រទី ${pageNum} / ${pagesToScan} តាម Google Drive OCR…`,
+          ocrPct
+        );
+
+        // Use text/plain to avoid CORS preflight OPTIONS on Google Apps Script Web Apps
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            base64: rendered.dataUrl,
+            mimeType: 'image/jpeg',
+            fileName: `${file.name}_page_${pageNum}.jpg`,
+            ocrLanguage: 'km'
+          }),
+          redirect: 'follow'
+        });
+
+        const rawResp = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawResp); } catch (_) {}
+
+        if (!data || !data.ok) {
+          const errMsg = (data && data.error)
+            ? data.error
+            : `Google Apps Script ឆ្លើយតបមិនត្រឹមត្រូវ (HTTP ${res.status})`;
+          throw new Error(errMsg);
+        }
+
+        pageResults.push(data);
+        showDriveOcrProgress(
+          `✅ ស្កេនទំព័រទី ${pageNum} / ${pagesToScan} រួចរាល់!`,
+          (pageNum / pagesToScan) * 100
+        );
+      }
+
+      hideDriveOcrProgress();
+      const rows = normalizeDriveOcrPagesToMatrix(pageResults);
+      if (!rows.length) {
+        showToast('Google Drive OCR មិនអាចទាញអក្សរចេញពី PDF នេះបានទេ — សូមសាកប្រើ Gemini Web Helper', 'warning', 4500);
+        return { ok: false, reason: 'empty' };
+      }
+
+      if (totalPages > DRIVE_OCR_MAX_PAGES) {
+        showToast(`បានស្កេន ${DRIVE_OCR_MAX_PAGES} ទំព័រដំបូង (ក្នុងចំណោម ${totalPages} ទំព័រ)`, 'info', 4000);
+      }
+
+      rawExcelRows = rows;
+      const autoRow = detectHeaderRow(rawExcelRows);
+      showHeaderPickerModal(rawExcelRows, autoRow, {
+        sourceType: 'pdf_drive_ocr',
+        fileName: file.name,
+        pageCount: totalPages,
+        ocrPagesProcessed: pagesToScan,
+        hasEncodingIssues: false,
+        thumbDataUrl
+      });
+      showToast(`⚡ Google Drive Khmer OCR ស្កេនបាន ${rows.length} ជួរ ដោយស្វ័យប្រវត្តិ!`, 'success', 4000);
+      return { ok: true, rows };
+    } catch (err) {
+      hideDriveOcrProgress();
+      console.error('[Google Drive OCR]', err);
+      showToast('Google Drive OCR មានបញ្ហា៖ ' + (err.message || err), 'error', 5500);
+      return { ok: false, reason: 'error', error: err };
+    }
+  }
+
+  async function runDriveOcrFromFile(file) {
+    if (!file) return;
+    let pdf = null;
+    try {
+      pdf = await loadPdfDocumentFromFile(file);
+      if (!pdf) return;
+      let thumbDataUrl = '';
+      try {
+        const thumb = await renderPdfPageToDataUrl(pdf, 1, 280, 1.0);
+        thumbDataUrl = thumb.dataUrl;
+      } catch (_) {}
+      await runGoogleDriveOcrOnPdf(file, pdf, thumbDataUrl);
+      try { pdf.destroy(); } catch (_) {}
+    } catch (err) {
+      if (pdf) { try { pdf.destroy(); } catch (_) {} }
+      showToast('មិនអាចបើកឯកសារ PDF បានទេ៖ ' + (err.message || err), 'error', 4500);
+    }
+  }
+
+  async function handlePdfDataUpload(file) {
+    lastUploadedPdfFile = file;
+    showToast(`កំពុងពិនិត្យឯកសារ PDF "${file.name}"…`, 'info', 2500);
+    let pdf = null;
+    try {
+      pdf = await loadPdfDocumentFromFile(file);
+      if (!pdf) return;
+
+      const extracted = await extractPdfTableData(pdf);
+      let thumbDataUrl = '';
+      try {
+        const thumb = await renderPdfPageToDataUrl(pdf, 1, 280, 1.0);
+        thumbDataUrl = thumb.dataUrl;
+      } catch (_) {}
+
+      const ocrCfg = getDriveOcrConfig();
+      const needsOcr = extracted.isScanned || extracted.hasEncodingIssues;
+
+      // Full Automation: if Google Drive Auto-OCR is connected & enabled, auto-scan broken/scanned Khmer PDFs!
+      if (needsOcr && ocrCfg.url && ocrCfg.autoEnabled) {
+        const ocrRes = await runGoogleDriveOcrOnPdf(file, pdf, thumbDataUrl);
+        try { pdf.destroy(); } catch (_) {}
+        pdf = null;
+        if (ocrRes && ocrRes.ok) return;
+        if (ocrRes && ocrRes.reason === 'cancelled') return;
+        // On OCR failure, fall back gracefully to Gemini Web Helper / Header Picker below
+      } else {
+        try { pdf.destroy(); } catch (_) {}
+        pdf = null;
+      }
+
+      if (extracted.isScanned) {
+        openGeminiPdfHelperModal({
+          reason: 'scanned',
+          fileName: file.name,
+          pageCount: extracted.pageCount,
+          thumbDataUrl
+        });
+        return;
+      }
+
+      rawExcelRows = extracted.rows;
+      const autoRow = detectHeaderRow(rawExcelRows);
+      showHeaderPickerModal(rawExcelRows, autoRow, {
+        sourceType: 'pdf',
+        fileName: file.name,
+        pageCount: extracted.pageCount,
+        hasEncodingIssues: extracted.hasEncodingIssues,
+        thumbDataUrl
+      });
+    } catch (err) {
+      console.error('[PDF Data Import]', err);
+      if (pdf) { try { pdf.destroy(); } catch (_) {} }
+      showToast('មានបញ្ហាក្នុងការអានឯកសារ PDF៖ ' + (err.message || err), 'error', 4500);
+    }
+  }
+
   function handleExcelUpload(e) {
     const file = e.target.files[0];
     if (!file) return;
+
+    if (isPdfFile(file)) {
+      e.target.value = '';
+      handlePdfDataUpload(file);
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = ev => {
       try {
@@ -1750,7 +3223,7 @@
         }
 
         const autoRow = detectHeaderRow(rawExcelRows);
-        showHeaderPickerModal(rawExcelRows, autoRow);
+        showHeaderPickerModal(rawExcelRows, autoRow, { sourceType: 'excel', fileName: file.name });
       } catch (err) {
         showToast('មានបញ្ហាក្នុងការអាន Excel: ' + err.message, 'error', 4500);
         console.error(err);
@@ -1771,12 +3244,14 @@
     return bestRow;
   }
 
-  function showHeaderPickerModal(rows, autoHeaderRow) {
+  function showHeaderPickerModal(rows, autoHeaderRow, meta = null) {
     const existing = document.getElementById('headerPickerModal');
     if (existing) existing.remove();
 
+    const isPdfSource = meta && (meta.sourceType === 'pdf' || meta.sourceType === 'pdf_drive_ocr');
+    const isDriveOcrSource = meta && meta.sourceType === 'pdf_drive_ocr';
     const preview = rows.slice(0, Math.min(rows.length, 8));
-    const maxCols = Math.max(...preview.map(r => r.length));
+    const maxCols = Math.max(1, ...preview.map(r => r.length));
 
     let tableHtml = `<table class="data-table" style="min-width:600px">`;
     tableHtml += `<thead><tr><th style="width:82px">Row</th><th colspan="${maxCols}">ខ្លឹមសារទិន្នន័យ (Preview)</th></tr></thead><tbody>`;
@@ -1799,18 +3274,53 @@
     });
     tableHtml += '</tbody></table>';
 
+    let pdfNoticeHtml = '';
+    if (isPdfSource) {
+      const ocrCfg = getDriveOcrConfig();
+      const driveBtnLabel = ocrCfg.url ? '⚡ ស្កេនដោយ Auto OCR' : '⚡ ដំឡើង Auto OCR';
+      if (isDriveOcrSource) {
+        pdfNoticeHtml = `
+          <div class="hp-pdf-banner hp-pdf-banner-success">
+            <div class="hp-pdf-banner-text">⚡ <strong>អានស្វ័យប្រវត្តិជោគជ័យដោយ Google Drive Khmer OCR</strong> — <strong>${escapeHtml(meta.fileName || '')}</strong> (${meta.ocrPagesProcessed || meta.pageCount || 1} ទំព័រ • ${rows.length} ជួរ)។ បើតារាងស្មុគស្មាញច្រើនជួរឈរ អាចប្រើ Gemini Web បន្ថែមបាន។</div>
+            <div class="hp-pdf-banner-actions">
+              <button type="button" class="btn btn-secondary btn-compact" id="hpOpenGeminiHelper">
+                <i data-lucide="sparkles"></i> ជួយរៀបតារាងតាម Gemini Web
+              </button>
+            </div>
+          </div>`;
+      } else {
+        const warnClass = meta.hasEncodingIssues ? 'hp-pdf-banner hp-pdf-banner-warn' : 'hp-pdf-banner';
+        const noticeText = meta.hasEncodingIssues
+          ? `⚠️ រកឃើញសញ្ញាថាអក្សរខ្មែរក្នុង PDF <strong>${escapeHtml(meta.fileName || '')}</strong> ដាច់ជើង ឬខូចពី Excel/Word — សូមចុច <strong>Auto OCR (Google Drive)</strong> ឬ <strong>Gemini Web</strong> ដើម្បីអានអក្សរខ្មែរស្អាត ១០០%!`
+          : `📄 អានបានពី PDF <strong>${escapeHtml(meta.fileName || '')}</strong> (${meta.pageCount || 1} ទំព័រ • ${rows.length} ជួរ) — បើអក្សរខ្មែរមិនស្អាត អាចប្រើ Auto OCR (Google Drive) ឬ Gemini Web បាន។`;
+        pdfNoticeHtml = `
+          <div class="${warnClass}">
+            <div class="hp-pdf-banner-text">${noticeText}</div>
+            <div class="hp-pdf-banner-actions">
+              <button type="button" class="btn ${meta.hasEncodingIssues ? 'btn-primary' : 'btn-secondary'} btn-compact" id="hpRunDriveOcr">
+                <i data-lucide="zap"></i> ${driveBtnLabel}
+              </button>
+              <button type="button" class="btn btn-secondary btn-compact" id="hpOpenGeminiHelper">
+                <i data-lucide="sparkles"></i> Gemini Web
+              </button>
+            </div>
+          </div>`;
+      }
+    }
+
     const modal = document.createElement('div');
     modal.id = 'headerPickerModal';
     modal.className = 'modal-overlay';
     modal.innerHTML = `
       <div class="modal-card modal-large">
         <div class="modal-header">
-          <h2>📊 កំណត់ទម្រង់ ឯកសារ Excel (Header &amp; Data)</h2>
+          <h2>${isDriveOcrSource ? '⚡ កំណត់ទម្រង់ទិន្នន័យពី Google Drive Khmer OCR' : (isPdfSource ? '📄 កំណត់ទម្រង់ទិន្នន័យ PDF (Header &amp; Data)' : '📊 កំណត់ទម្រង់ ឯកសារ Excel (Header &amp; Data)')}</h2>
           <button type="button" class="modal-close" id="hpClose">&times;</button>
         </div>
         <div class="modal-body">
+          ${pdfNoticeHtml}
           <div class="hp-options-box">
-            <h4 class="hp-options-title">សូមជ្រើសរើសប្រភេទ Header នៃឯកសារ Excel របស់អ្នក៖</h4>
+            <h4 class="hp-options-title">សូមជ្រើសរើសប្រភេទ Header នៃឯកសារ${isPdfSource ? ' PDF' : ' Excel'} របស់អ្នក៖</h4>
 
             <label class="hp-option-row">
               <input type="radio" name="headerModeOption" value="no_header">
@@ -1833,12 +3343,38 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="hpCancel">បោះបង់</button>
-          <button type="button" class="btn btn-primary" id="hpApply">✔ បញ្ចូលទិន្នន័យ Excel (Apply)</button>
+          <button type="button" class="btn btn-primary" id="hpApply">✔ បញ្ចូលទិន្នន័យ${isPdfSource ? ' PDF' : ' Excel'} (Apply)</button>
         </div>
       </div>`;
 
     document.body.appendChild(modal);
     if (window.lucide) lucide.createIcons();
+
+    const driveOcrBtn = modal.querySelector('#hpRunDriveOcr');
+    if (driveOcrBtn) {
+      driveOcrBtn.addEventListener('click', () => {
+        modal.remove();
+        const cfg = getDriveOcrConfig();
+        if (cfg.url && lastUploadedPdfFile) {
+          runDriveOcrFromFile(lastUploadedPdfFile);
+        } else {
+          openDriveOcrModal();
+        }
+      });
+    }
+
+    const geminiBtn = modal.querySelector('#hpOpenGeminiHelper');
+    if (geminiBtn) {
+      geminiBtn.addEventListener('click', () => {
+        modal.remove();
+        openGeminiPdfHelperModal({
+          reason: meta && meta.hasEncodingIssues ? 'encoding' : 'assist',
+          fileName: meta ? meta.fileName : '',
+          pageCount: meta ? meta.pageCount : 0,
+          thumbDataUrl: meta ? meta.thumbDataUrl : ''
+        });
+      });
+    }
 
     const modeRadios = modal.querySelectorAll('input[name=headerModeOption]');
     modeRadios.forEach(r => {
@@ -2075,6 +3611,7 @@
     }
 
     mutateState(() => {
+      const prevHeaders        = [...(state.excelHeaders || [])];
       state.excelHeaders       = headers;
       state.excelRows          = dataRows;
       state.hasCustomExcel     = true;
@@ -2086,7 +3623,7 @@
       state.modalSearchQuery   = '';
       if (dom.modalSearchInput) dom.modalSearchInput.value = '';
 
-      autoMapPlaceholders(headers);
+      autoMapPlaceholders(headers, prevHeaders);
     }, { recordHistory: true, dataUI: false, render: false, save: true, wizard: true });
 
     dom.excelStatusBadge.textContent = `${dataRows.length} Records`;
@@ -2104,10 +3641,13 @@
     showToast(`Upload Excel ជោគជ័យ! បានបញ្ចូល ${dataRows.length} Records (${headers.length} ជួរឈរ)`, 'success', 4000);
   }
 
-  /** Safe placeholder mapper: ONLY remaps pure {{ old_header }} tags not found in new headers */
-  function autoMapPlaceholders(headers) {
+  /** Safe & Self-Healing placeholder mapper: remaps pure {{ old_header }} tags not found in new headers */
+  function autoMapPlaceholders(headers, prevHeaders = []) {
     if (!headers || !headers.length) return;
     const { nameHeader, ticketHeader } = detectNameAndTicketHeaders(headers);
+    const prevDet = (prevHeaders && prevHeaders.length)
+      ? detectNameAndTicketHeaders(prevHeaders)
+      : { nameHeader: null, ticketHeader: null };
 
     state.elements.forEach(el => {
       if (el.type !== 'text') return;
@@ -2116,12 +3656,27 @@
       if (!pureTag) return; // NEVER overwrite custom text or mixed templates!
 
       const oldCol = pureTag[1].trim();
-      if (headers.includes(oldCol)) return; // Already valid in new Excel!
+      if (headers.includes(oldCol)) return; // Already valid in new dataset!
 
       if (/ឈ្មោះ|គោត្តនាម|owner|name|ម្ចាស់|បេក្ខភាព/i.test(oldCol) && nameHeader) {
         el.text = `{{ ${nameHeader} }}`;
       } else if (/លេខ|ឆ្នោត|ស្លាក|រៀង|no|number|code|id|ល\.រ/i.test(oldCol) && ticketHeader) {
         el.text = `{{ ${ticketHeader} }}`;
+      } else if (prevDet.nameHeader && oldCol === prevDet.nameHeader && nameHeader) {
+        el.text = `{{ ${nameHeader} }}`;
+      } else if (prevDet.ticketHeader && oldCol === prevDet.ticketHeader && ticketHeader) {
+        el.text = `{{ ${ticketHeader} }}`;
+      } else if (/^[0-9០-៩]{1,5}$/.test(oldCol) && ticketHeader) {
+        // Self-heal corrupted numeric header tags (e.g. {{ ១ }} -> {{ ល.រ }})
+        el.text = `{{ ${ticketHeader} }}`;
+      } else if (prevHeaders && prevHeaders.includes(oldCol)) {
+        const oldIdx = prevHeaders.indexOf(oldCol);
+        if (oldIdx >= 0 && headers[oldIdx]) {
+          el.text = `{{ ${headers[oldIdx]} }}`;
+        }
+      } else if (oldCol.length >= 6 && nameHeader) {
+        // Self-heal corrupted long text header tags (e.g. {{ លោក អ៊ុន សែ... }} -> {{ គោត្តនាម-នាម }})
+        el.text = `{{ ${nameHeader} }}`;
       }
     });
   }
@@ -2642,18 +4197,41 @@
     state.ticketFilter   = filterType;
     state.modalTabFilter = filterType;
 
-    syncFilterControlsUI();
-    renderExcelTableModal();
-    updateRecordDropdown();
-    scheduleSaveState();
+    const filterLabels = {
+      all: 'ទាំងអស់ (All)',
+      selected: 'បានជ្រើសរើស (Selected)',
+      single: 'សំបុត្រទោល (1)',
+      multiple: 'សំបុត្រច្រើន (2+)'
+    };
+    const label = filterLabels[filterType] || filterType;
 
     const filtered = getFilteredRecords(state.ticketFilter);
     if (filtered.length > 0) {
       const hasCurrent = filtered.some(f => f.originalIndex === state.currentRecordIndex);
       if (!hasCurrent) state.currentRecordIndex = filtered[0].originalIndex;
+    }
+
+    syncFilterControlsUI();
+    renderExcelTableModal();
+    updateRecordDropdown();
+    scheduleSaveState();
+
+    if (state.mode === 'grid') {
+      renderGridPreview();
+      if (filtered.length > 0) {
+        showToast(`កំពុងបង្ហាញក្នុង Grid៖ ${label} (${filtered.length} Posters)`, 'info', 2000);
+      } else {
+        showToast(`គ្មានទិន្នន័យក្នុងក្រុម "${label}" ទេ (0 Records)`, 'warning', 2500);
+      }
+      return;
+    }
+
+    if (filtered.length > 0) {
       setMode('preview');
+      showToast(`កំពុងបង្ហាញ៖ ${label} (${filtered.length} Records)`, 'info', 2000);
     } else {
       renderCanvas();
+      showToast(`គ្មានទិន្នន័យក្នុងក្រុម "${label}" ទេ (0 Records)`, 'warning', 2500);
     }
   }
 
@@ -2699,19 +4277,383 @@
   }
 
   function setMode(mode) {
-    state.mode = mode;
-    if (mode === 'template') {
-      dom.modeTemplateBtn.classList.add('active');
-      dom.modePreviewBtn.classList.remove('active');
-      dom.recordDropdown.value = 'template';
+    const prevMode = state.mode;
+    const normalizedMode = (mode === 'grid' || mode === 'preview' || mode === 'template') ? mode : 'template';
+
+    if (normalizedMode === 'grid' && (!state.excelRows || !state.excelRows.length)) {
+      showToast('មិនទាន់មានទិន្នន័យសម្រាប់មើលក្នុង Grid ទេ — សូម Import Excel/PDF ជាមុនសិន!', 'warning', 3000);
+      if (prevMode === 'grid') {
+        state.mode = 'template';
+      } else {
+        return;
+      }
     } else {
-      dom.modeTemplateBtn.classList.remove('active');
-      dom.modePreviewBtn.classList.add('active');
-      if (state.excelRows.length > 0) {
-        dom.recordDropdown.value = String(state.currentRecordIndex);
+      state.mode = normalizedMode;
+    }
+
+    const isTemplate = state.mode === 'template';
+    const isPreview  = state.mode === 'preview';
+    const isGrid     = state.mode === 'grid';
+
+    dom.modeTemplateBtn.classList.toggle('active', isTemplate);
+    dom.modePreviewBtn.classList.toggle('active',  isPreview);
+    if (dom.modeGridBtn) dom.modeGridBtn.classList.toggle('active', isGrid);
+
+    if (dom.canvasViewport)   dom.canvasViewport.classList.toggle('hidden', isGrid);
+    if (dom.gridPreviewPanel) dom.gridPreviewPanel.classList.toggle('hidden', !isGrid);
+
+    if (isTemplate) {
+      dom.recordDropdown.value = 'template';
+    } else if (state.excelRows.length > 0) {
+      dom.recordDropdown.value = String(state.currentRecordIndex);
+    }
+
+    if (isGrid) {
+      renderGridPreview();
+    } else {
+      disconnectGridObserver();
+      renderCanvas();
+      if (prevMode === 'grid') {
+        fitZoomToScreen();
       }
     }
-    renderCanvas();
+    scheduleSaveState();
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Grid Preview (60fps Lazy Thumbnail Contact Sheet + Live Quick Edit)
+  // ──────────────────────────────────────────────────────────────────────────
+  let gridObserver = null;
+  let gridRenderToken = 0;
+  let gridRenderQueue = [];
+  let gridRafId = null;
+  let gridOffscreenCanvas = null;
+  let gridQuickEditRowIdx = -1;
+  let gridRefreshTimer = null;
+
+  function disconnectGridObserver() {
+    gridRenderToken++;
+    gridRenderQueue = [];
+    if (gridRafId) { cancelAnimationFrame(gridRafId); gridRafId = null; }
+    if (gridObserver) { gridObserver.disconnect(); gridObserver = null; }
+  }
+
+  function scheduleGridPreviewRefresh() {
+    if (state.mode !== 'grid') return;
+    clearTimeout(gridRefreshTimer);
+    gridRefreshTimer = setTimeout(() => {
+      if (state.mode === 'grid') renderGridPreview();
+    }, 120);
+  }
+
+  function applyGridCardSize(size) {
+    const valid = (size === 'sm' || size === 'md' || size === 'lg') ? size : 'md';
+    if (dom.gridPreviewCards) dom.gridPreviewCards.setAttribute('data-size', valid);
+    if (dom.gridSizeGroup) {
+      dom.gridSizeGroup.querySelectorAll('[data-grid-size]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-grid-size') === valid);
+      });
+    }
+  }
+
+  async function drawPosterIntoThumbCanvas(thumbCanvas, row, maxWidth = 460) {
+    if (!thumbCanvas || !row) return;
+    const w = Math.max(100, state.templateWidth || 1200);
+    const h = Math.max(100, state.templateHeight || 630);
+
+    // Preload any dynamic photo URLs for this record before painting
+    const photoEls = (state.elements || []).filter(el => el.type === 'photoFrame');
+    for (const el of photoEls) {
+      const src = resolvePhotoSrcForElement(el, row);
+      if (src) await preloadImageAsync(src);
+    }
+
+    if (!gridOffscreenCanvas) gridOffscreenCanvas = document.createElement('canvas');
+    if (gridOffscreenCanvas.width !== w || gridOffscreenCanvas.height !== h) {
+      gridOffscreenCanvas.width = w;
+      gridOffscreenCanvas.height = h;
+    }
+    const offCtx = gridOffscreenCanvas.getContext('2d');
+    renderCanvas(offCtx, row, true);
+
+    const scale = Math.min(1, maxWidth / w);
+    const tw = Math.max(80, Math.round(w * scale));
+    const th = Math.max(60, Math.round(h * scale));
+    thumbCanvas.width = tw;
+    thumbCanvas.height = th;
+
+    const tCtx = thumbCanvas.getContext('2d');
+    tCtx.imageSmoothingEnabled = true;
+    tCtx.imageSmoothingQuality = 'high';
+    tCtx.fillStyle = '#ffffff';
+    tCtx.fillRect(0, 0, tw, th);
+    tCtx.drawImage(gridOffscreenCanvas, 0, 0, tw, th);
+  }
+
+  function pumpGridRenderQueue(token) {
+    if (token !== gridRenderToken) return;
+    gridRafId = null;
+    if (!gridRenderQueue.length) return;
+
+    const batch = gridRenderQueue.splice(0, 2);
+    Promise.all(batch.map(async job => {
+      if (token !== gridRenderToken) return;
+      if (job.card.dataset.rendered === '1') return;
+      const row = state.excelRows[job.originalIndex];
+      if (!row) return;
+      await drawPosterIntoThumbCanvas(job.canvas, row, 460);
+      if (token !== gridRenderToken) return;
+      job.card.dataset.rendered = '1';
+      job.card.classList.remove('is-rendering');
+    })).then(() => {
+      if (token === gridRenderToken && gridRenderQueue.length > 0) {
+        gridRafId = requestAnimationFrame(() => pumpGridRenderQueue(token));
+      }
+    });
+  }
+
+  function enqueueGridCardRender(card, canvas, originalIndex, token) {
+    if (card.dataset.rendered === '1' || card.dataset.queued === '1') return;
+    card.dataset.queued = '1';
+    gridRenderQueue.push({ card, canvas, originalIndex });
+    if (!gridRafId) {
+      gridRafId = requestAnimationFrame(() => pumpGridRenderQueue(token));
+    }
+  }
+
+  function renderGridPreview() {
+    if (!dom.gridPreviewCards || !dom.gridPreviewPanel) return;
+    disconnectGridObserver();
+    const token = gridRenderToken;
+
+    let items = getFilteredRecords(state.ticketFilter);
+    const query = dom.gridPreviewSearchInput ? dom.gridPreviewSearchInput.value.trim().toLowerCase() : '';
+    if (query) {
+      items = items.filter(item =>
+        Object.values(item.row).some(v => String(v ?? '').toLowerCase().includes(query))
+      );
+    }
+
+    const totalAll = state.excelRows.length;
+    if (dom.gridPreviewCountText) {
+      dom.gridPreviewCountText.textContent = query
+        ? `រកឃើញ ${items.length} / ${totalAll} Posters`
+        : `${items.length} Posters (សរុប ${totalAll})`;
+    }
+
+    dom.gridPreviewCards.innerHTML = '';
+
+    if (!items.length) {
+      dom.gridPreviewCards.innerHTML = `
+        <div class="grid-empty-state">
+          <i data-lucide="search-x"></i>
+          <strong>គ្មាន Poster ត្រូវតាមលក្ខខណ្ឌទេ</strong>
+          <span>សូមសាកប្ដូរ Filter ខាងឆ្វេង ឬលុបពាក្យស្វែងរកខាងលើ។</span>
+        </div>`;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    const { nameHeader, ticketHeader } = detectNameAndTicketHeaders(state.excelHeaders);
+    const aspectRatio = `${Math.max(100, state.templateWidth || 1200)} / ${Math.max(100, state.templateHeight || 630)}`;
+
+    const frag = document.createDocumentFragment();
+    const pendingObserve = [];
+
+    items.forEach((item, visualIdx) => {
+      const isSelected = !state.selectedRowIndices || state.selectedRowIndices.has(item.originalIndex);
+      const displayName = String(item.row[nameHeader] || Object.values(item.row)[0] || `Record #${item.originalIndex + 1}`).trim();
+      const displayTicket = ticketHeader ? String(item.row[ticketHeader] ?? '').trim() : '';
+
+      const card = document.createElement('div');
+      card.className = `grid-poster-card is-rendering${isSelected ? '' : ' is-unselected'}${item.originalIndex === state.currentRecordIndex ? ' is-current' : ''}`;
+      card.dataset.rowIdx = String(item.originalIndex);
+
+      card.innerHTML = `
+        <div class="grid-card-thumb" style="aspect-ratio:${aspectRatio};" title="ចុចដើម្បីបើកមើលធំ (Live Preview)">
+          <canvas class="grid-card-canvas"></canvas>
+          <span class="grid-card-loader">កំពុងបង្ហាញ…</span>
+          <label class="grid-card-select" title="ធីកជ្រើស ឬដកសន្លឹកនេះចេញពី Export">
+            <input type="checkbox" class="grid-card-check" ${isSelected ? 'checked' : ''} />
+          </label>
+          <span class="grid-card-num">#${visualIdx + 1}</span>
+        </div>
+        <div class="grid-card-footer">
+          <div class="grid-card-meta">
+            <strong class="grid-card-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</strong>
+            ${displayTicket ? `<span class="grid-card-ticket" title="${escapeHtml(displayTicket)}">${escapeHtml(displayTicket)}</span>` : ''}
+          </div>
+          <div class="grid-card-actions">
+            <button type="button" class="grid-card-btn btn-grid-edit" title="កែអក្សរ/ទិន្នន័យសន្លឹកនេះភ្លាម">
+              <i data-lucide="pencil"></i>
+            </button>
+            <button type="button" class="grid-card-btn btn-grid-zoom" title="បើកមើលធំ (Live Preview)">
+              <i data-lucide="maximize-2"></i>
+            </button>
+          </div>
+        </div>
+      `;
+
+      const thumbWrap = card.querySelector('.grid-card-thumb');
+      const canvas    = card.querySelector('.grid-card-canvas');
+      const checkWrap = card.querySelector('.grid-card-select');
+      const checkbox  = card.querySelector('.grid-card-check');
+      const btnEdit   = card.querySelector('.btn-grid-edit');
+      const btnZoom   = card.querySelector('.btn-grid-zoom');
+
+      checkWrap.addEventListener('click', e => e.stopPropagation());
+      checkbox.addEventListener('change', () => {
+        mutateState(() => {
+          if (!state.selectedRowIndices) {
+            state.selectedRowIndices = new Set(state.excelRows.map((_, i) => i));
+          }
+          if (checkbox.checked) state.selectedRowIndices.add(item.originalIndex);
+          else state.selectedRowIndices.delete(item.originalIndex);
+        }, { recordHistory: false, dataUI: false, render: false, save: true, wizard: false });
+
+        card.classList.toggle('is-unselected', !checkbox.checked);
+        syncFilterControlsUI();
+        updateRecordDropdown();
+        if (state.ticketFilter === 'selected' && !checkbox.checked) {
+          renderGridPreview();
+        }
+      });
+
+      const openFullPreview = () => {
+        state.currentRecordIndex = item.originalIndex;
+        setMode('preview');
+      };
+      thumbWrap.addEventListener('click', openFullPreview);
+      btnZoom.addEventListener('click', openFullPreview);
+      btnEdit.addEventListener('click', () => openGridQuickEditModal(item.originalIndex));
+
+      frag.appendChild(card);
+      pendingObserve.push({ card, canvas, originalIndex: item.originalIndex });
+    });
+
+    dom.gridPreviewCards.appendChild(frag);
+    if (window.lucide) lucide.createIcons();
+
+    if ('IntersectionObserver' in window && dom.gridPreviewScroller) {
+      gridObserver = new IntersectionObserver(entries => {
+        if (token !== gridRenderToken) return;
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const card = entry.target;
+          const idx = parseInt(card.dataset.rowIdx, 10);
+          const cv = card.querySelector('.grid-card-canvas');
+          if (cv && !isNaN(idx)) {
+            enqueueGridCardRender(card, cv, idx, token);
+          }
+          if (gridObserver) gridObserver.unobserve(card);
+        });
+      }, { root: dom.gridPreviewScroller, rootMargin: '260px 0px' });
+
+      pendingObserve.forEach(p => gridObserver.observe(p.card));
+    } else {
+      pendingObserve.forEach(p => enqueueGridCardRender(p.card, p.canvas, p.originalIndex, token));
+    }
+  }
+
+  function openGridQuickEditModal(rowIdx) {
+    if (!dom.gridQuickEditModal || !state.excelRows[rowIdx]) return;
+    gridQuickEditRowIdx = rowIdx;
+    const row = state.excelRows[rowIdx];
+
+    if (dom.gridQuickEditTitle) {
+      dom.gridQuickEditTitle.innerHTML = `<i data-lucide="pencil"></i> កែទិន្នន័យសន្លឹកទី ${rowIdx + 1}`;
+    }
+
+    const draftRow = { ...row };
+    if (dom.gridQuickEditFields) {
+      dom.gridQuickEditFields.innerHTML = '';
+      state.excelHeaders.forEach((h, i) => {
+        const group = document.createElement('div');
+        group.className = 'form-group';
+        const label = document.createElement('label');
+        label.textContent = h;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'form-control';
+        input.value = String(row[h] ?? '');
+        input.dataset.col = h;
+        input.addEventListener('input', () => {
+          draftRow[h] = input.value;
+          if (dom.gridQuickEditCanvas) {
+            drawPosterIntoThumbCanvas(dom.gridQuickEditCanvas, draftRow, 560);
+          }
+        });
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveGridQuickEditModal();
+          }
+        });
+        group.appendChild(label);
+        group.appendChild(input);
+        dom.gridQuickEditFields.appendChild(group);
+        if (i === 1 || (state.excelHeaders.length === 1 && i === 0)) {
+          setTimeout(() => input.focus(), 40);
+        }
+      });
+    }
+
+    dom.gridQuickEditModal.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+    if (dom.gridQuickEditCanvas) {
+      drawPosterIntoThumbCanvas(dom.gridQuickEditCanvas, draftRow, 560);
+    }
+  }
+
+  function closeGridQuickEditModal() {
+    gridQuickEditRowIdx = -1;
+    if (dom.gridQuickEditModal) dom.gridQuickEditModal.classList.add('hidden');
+  }
+
+  function saveGridQuickEditModal() {
+    if (gridQuickEditRowIdx < 0 || !state.excelRows[gridQuickEditRowIdx]) {
+      closeGridQuickEditModal();
+      return;
+    }
+    const rowIdx = gridQuickEditRowIdx;
+    const inputs = dom.gridQuickEditFields ? dom.gridQuickEditFields.querySelectorAll('input[data-col]') : [];
+
+    mutateState(() => {
+      const targetRow = state.excelRows[rowIdx];
+      inputs.forEach(inp => {
+        const col = inp.dataset.col;
+        if (col) targetRow[col] = inp.value.trim();
+      });
+    }, { recordHistory: true, dataUI: false, render: false, save: true, wizard: false });
+
+    syncFilterControlsUI();
+    renderExcelTableModal();
+    updateRecordDropdown();
+
+    // Update that exact thumbnail card in place without resetting scroll!
+    if (state.mode === 'grid' && dom.gridPreviewCards) {
+      const card = dom.gridPreviewCards.querySelector(`.grid-poster-card[data-row-idx="${rowIdx}"]`);
+      if (card) {
+        const updatedRow = state.excelRows[rowIdx];
+        const { nameHeader, ticketHeader } = detectNameAndTicketHeaders(state.excelHeaders);
+        const nameEl = card.querySelector('.grid-card-name');
+        const ticketEl = card.querySelector('.grid-card-ticket');
+        const newName = String(updatedRow[nameHeader] || Object.values(updatedRow)[0] || '').trim();
+        if (nameEl) { nameEl.textContent = newName; nameEl.title = newName; }
+        if (ticketEl && ticketHeader) {
+          const newTicket = String(updatedRow[ticketHeader] ?? '').trim();
+          ticketEl.textContent = newTicket;
+          ticketEl.title = newTicket;
+        }
+        const cv = card.querySelector('.grid-card-canvas');
+        if (cv) drawPosterIntoThumbCanvas(cv, updatedRow, 460);
+      }
+    } else {
+      renderCanvas();
+    }
+
+    closeGridQuickEditModal();
+    showToast(`បានរក្សាទុកការកែសម្រួលសន្លឹកទី ${rowIdx + 1} រួចរាល់!`, 'success', 2200);
   }
 
   function navigateRecord(dir) {
@@ -3395,7 +5337,7 @@
     showToast(`បានបន្ថែមជួរឈរ "{{ ${colName} }}" រួចរាល់!`, 'success');
   }
 
-  function parseCsvLine(line) {
+  function parseCsvLine(line, delimiter = ',') {
     const out = [];
     let cur = '';
     let inQuotes = false;
@@ -3404,7 +5346,7 @@
       if (ch === '"') {
         if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
         else inQuotes = !inQuotes;
-      } else if (ch === ',' && !inQuotes) {
+      } else if (ch === delimiter && !inQuotes) {
         out.push(cur.trim());
         cur = '';
       } else {
@@ -3415,18 +5357,73 @@
     return out;
   }
 
+  function extractLargestCodeFence(text) {
+    const str = String(text || '');
+    const regex = /```[^\n]*\r?\n([\s\S]*?)```/g;
+    let best = '';
+    let match;
+    while ((match = regex.exec(str)) !== null) {
+      const body = (match[1] || '').trim();
+      if (body.length > best.length) best = body;
+    }
+    return best || str;
+  }
+
+  function parseMarkdownPipeLine(line) {
+    const trimmed = line.trim();
+    const withoutOuter = trimmed.replace(/^\|/, '').replace(/\|$/, '');
+    const cells = [];
+    let cur = '';
+    for (let i = 0; i < withoutOuter.length; i++) {
+      if (withoutOuter[i] === '\\' && withoutOuter[i + 1] === '|') {
+        cur += '|';
+        i++;
+      } else if (withoutOuter[i] === '|') {
+        cells.push(cur);
+        cur = '';
+      } else {
+        cur += withoutOuter[i];
+      }
+    }
+    cells.push(cur);
+    return cells.map(c => {
+      let val = c.trim();
+      // Strip markdown bold/italic wrappers Gemini often adds to table headers
+      if (/^\*\*[^*]+\*\*$/.test(val)) val = val.slice(2, -2).trim();
+      return val;
+    });
+  }
+
+  function isMarkdownSeparatorLine(line) {
+    const t = line.trim();
+    return t.includes('-') && /^\|?[\s:\-\u2013\u2014|]+\|?$/.test(t);
+  }
+
   function parsePastedData(rawText, firstRowHeader) {
-    const lines = String(rawText || '').split(/\r?\n/).map(l => l.trimEnd()).filter(l => l.trim().length > 0);
+    const cleanedSource = extractLargestCodeFence(rawText);
+    const lines = String(cleanedSource || '').split(/\r?\n/).map(l => l.trimEnd()).filter(l => l.trim().length > 0);
     if (!lines.length) return null;
 
-    const hasTabs = lines.some(l => l.includes('\t'));
-    const hasConsistentCommas = !hasTabs && lines.filter(l => l.includes(',')).length >= Math.ceil(lines.length * 0.6);
+    // 1. Detect Markdown Pipe Table (Gemini / ChatGPT standard table output)
+    const pipeLines = lines.filter(l => (l.match(/\|/g) || []).length >= 2 || (/^\|.*\|$/.test(l.trim())));
+    const nonSepPipeLines = pipeLines.filter(l => !isMarkdownSeparatorLine(l));
+
+    const tabLines = lines.filter(l => l.includes('\t'));
+    const commaLines = lines.filter(l => l.includes(','));
+    const semiLines = lines.filter(l => l.includes(';'));
 
     let matrix;
-    if (hasTabs) {
-      matrix = lines.map(l => l.split('\t').map(c => c.trim()));
-    } else if (hasConsistentCommas) {
-      matrix = lines.map(parseCsvLine);
+    if (nonSepPipeLines.length >= 2) {
+      matrix = nonSepPipeLines.map(parseMarkdownPipeLine);
+    } else if (tabLines.length >= 2 || (lines.length === 1 && tabLines.length === 1)) {
+      const targetLines = tabLines.length >= 2 ? tabLines : lines;
+      matrix = targetLines.map(l => l.split('\t').map(c => c.trim()));
+    } else if (commaLines.length >= Math.max(2, Math.ceil(lines.length * 0.6))) {
+      const targetLines = commaLines.length >= 2 ? commaLines : lines;
+      matrix = targetLines.map(l => parseCsvLine(l, ','));
+    } else if (semiLines.length >= Math.max(2, Math.ceil(lines.length * 0.6))) {
+      const targetLines = semiLines.length >= 2 ? semiLines : lines;
+      matrix = targetLines.map(l => parseCsvLine(l, ';'));
     } else {
       // Plain 1-column list (e.g. copied from Telegram / Messenger)
       if (firstRowHeader && lines.length > 1) {
@@ -3459,12 +5456,251 @@
     const rows = [];
     for (let r = startIdx; r < matrix.length; r++) {
       const arr = matrix[r];
-      if (arr.every(c => !c)) continue;
+      if (!arr || arr.every(c => !c)) continue;
       const obj = {};
       headers.forEach((h, i) => { obj[h] = arr[i] !== undefined ? arr[i] : ''; });
       rows.push(obj);
     }
     return { headers, rows };
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // 1-Click Gemini Web PDF Helper (Zero API Key, Zero Bot/Scraping)
+  // ──────────────────────────────────────────────────────────────────────────
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+
+    // Reliable fallback for non-HTTPS local origins
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function openGeminiPdfHelperModal(context = {}) {
+    if (!dom.geminiPdfHelperModal) return;
+
+    const reason = context.reason || 'manual';
+    const fileName = context.fileName || '';
+    const pageCount = context.pageCount || 0;
+    const thumbDataUrl = context.thumbDataUrl || '';
+
+    if (dom.geminiPdfThumbWrap && dom.geminiPdfThumbImg) {
+      if (thumbDataUrl) {
+        dom.geminiPdfThumbImg.src = thumbDataUrl;
+        dom.geminiPdfThumbWrap.classList.remove('hidden');
+        if (dom.geminiPdfPageBadge) {
+          dom.geminiPdfPageBadge.textContent = pageCount > 0 ? `${pageCount} ទំព័រ` : 'PDF';
+        }
+      } else {
+        dom.geminiPdfThumbWrap.classList.add('hidden');
+      }
+    }
+
+    if (dom.geminiHelperReasonTitle && dom.geminiHelperReasonDesc) {
+      if (reason === 'scanned') {
+        dom.geminiHelperReasonTitle.textContent = `📷 ឯកសារ "${fileName}" ជា PDF ស្កេន/រូបភាព (គ្មានអក្សរឱ្យទាញដោយផ្ទាល់)`;
+        dom.geminiHelperReasonDesc.textContent = 'សូមប្រើជំនួយ Gemini Web ឥតគិតថ្លៃខាងក្រោម (គ្មាន API Key) ដើម្បីឱ្យ AI អានតារាងភាសាខ្មែរចេញមកស្អាត ១០០% ក្នុង ១០ វិនាទី។';
+      } else if (reason === 'encoding') {
+        dom.geminiHelperReasonTitle.textContent = `🔤 ជួសជុល PDF ខ្មែរដាច់ជើង ("${fileName}") តាម Gemini Web`;
+        dom.geminiHelperReasonDesc.textContent = 'PDF នេះប្រើ Font ចាស់ ឬបំបែកជើងអក្សរខ្មែរ — Gemini Web អាចមើលរូបទំព័រ PDF ហើយសរសេរតារាងខ្មែរត្រឹមត្រូវ ១០០% ជូនបងដោយឥតប្រើ API Key។';
+      } else if (reason === 'assist' && fileName) {
+        dom.geminiHelperReasonTitle.textContent = `✨ អានតារាងពី "${fileName}" ឱ្យកាន់តែស្អាតតាម Gemini Web`;
+        dom.geminiHelperReasonDesc.textContent = 'ប្រើគណនី Google ធម្មតាលើ Gemini Web (គ្មាន API Key / មិនប៉ះពាល់ API Quota) ហើយបិទភ្ជាប់តារាងត្រឡប់មកវិញភ្លាមៗ។';
+      } else {
+        dom.geminiHelperReasonTitle.textContent = '✨ បំប្លែង PDF ស្កេន ឬ PDF ខ្មែរដាច់ជើង ទៅជាតារាងស្អាត ១០០%';
+        dom.geminiHelperReasonDesc.textContent = 'ប្រើគណនី Google ធម្មតារបស់អ្នកលើ Gemini Web — ឥតគិតថ្លៃ មិនប្រើ API Key និងមិនប៉ះពាល់ API Quota ណាទាំងអស់ (ចំណាយពេលប្រហែល ១០ វិនាទី)។';
+      }
+    }
+
+    if (dom.geminiStep2Hint) {
+      if (fileName) {
+        dom.geminiStep2Hint.innerHTML = `អូសទម្លាក់ឯកសារ <strong>${escapeHtml(fileName)}</strong> ចូលប្រអប់ Chat របស់ Gemini Web រួចចុច <kbd>Ctrl+V</kbd> ដើម្បីបិទភ្ជាប់ Prompt និងផ្ញើ។ ពេល Gemini បង្ហាញតារាងរួច ចុច <strong>Copy</strong>។`;
+      } else {
+        dom.geminiStep2Hint.innerHTML = 'អូសទម្លាក់ឯកសារ PDF របស់អ្នកចូលប្រអប់ Chat របស់ Gemini Web រួចចុច <kbd>Ctrl+V</kbd> ដើម្បីបិទភ្ជាប់ Prompt និងផ្ញើ។ ពេល Gemini បង្ហាញតារាងរួច ចុច <strong>Copy</strong>។';
+      }
+    }
+
+    updateGeminiLivePreview();
+    dom.geminiPdfHelperModal.classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function closeGeminiPdfHelperModal() {
+    if (dom.geminiPdfHelperModal) {
+      dom.geminiPdfHelperModal.classList.add('hidden');
+    }
+  }
+
+  async function handleCopyAndOpenGemini() {
+    const prompt = dom.geminiPromptTextarea ? dom.geminiPromptTextarea.value.trim() : '';
+    const copied = await copyTextToClipboard(prompt);
+    window.open('https://gemini.google.com/app', '_blank', 'noopener');
+    if (copied) {
+      showToast('បាន Copy Prompt & បើក Gemini Web ហើយ! សូមទម្លាក់ PDF រួចចុច Ctrl+V → Enter', 'success', 5000);
+    } else {
+      showToast('បានបើក Gemini Web ហើយ — សូម Copy Prompt ពីប្រអប់ខាងក្រោមដោយដៃ', 'warning', 4500);
+    }
+  }
+
+  async function handleCopyGeminiPromptOnly() {
+    const prompt = dom.geminiPromptTextarea ? dom.geminiPromptTextarea.value.trim() : '';
+    const copied = await copyTextToClipboard(prompt);
+    if (copied) {
+      showToast('បាន Copy Prompt ចូល Clipboard រួចរាល់!', 'success', 3000);
+    } else {
+      showToast('មិនអាច Copy ស្វ័យប្រវត្តិបានទេ សូមជ្រើសរើសរួចចុច Ctrl+C', 'warning', 3500);
+    }
+  }
+
+  async function handlePasteFromClipboardGemini() {
+    if (!dom.geminiResultTextarea) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+          dom.geminiResultTextarea.value = text;
+          updateGeminiLivePreview();
+          showToast('បានបិទភ្ជាប់លទ្ធផលពី Clipboard រួចរាល់!', 'success', 2500);
+          return;
+        }
+        showToast('Clipboard ទទេ — សូម Copy តារាងពី Gemini Web ជាមុនសិន', 'warning', 3000);
+        return;
+      }
+    } catch (_) {}
+    dom.geminiResultTextarea.focus();
+    showToast('សូមចុច Ctrl+V ក្នុងប្រអប់ខាងក្រោមដើម្បីបិទភ្ជាប់លទ្ធផលពី Gemini', 'info', 3500);
+  }
+
+  function updateGeminiLivePreview() {
+    if (!dom.geminiParsePreview || !dom.geminiResultTextarea) return;
+    const raw = dom.geminiResultTextarea.value || '';
+    const firstRowHeader = dom.geminiFirstRowHeader ? dom.geminiFirstRowHeader.checked : true;
+
+    if (!raw.trim()) {
+      dom.geminiParsePreview.innerHTML = '<span class="gemini-parse-empty">រង់ចាំការបិទភ្ជាប់លទ្ធផលពី Gemini…</span>';
+      if (dom.btnApplyGeminiResult) dom.btnApplyGeminiResult.disabled = true;
+      return;
+    }
+
+    const parsed = parsePastedData(raw, firstRowHeader);
+    if (!parsed || !parsed.rows.length) {
+      dom.geminiParsePreview.innerHTML = '<span class="gemini-parse-warn">⚠️ មិនទាន់ស្គាល់ទម្រង់តារាងទេ — សូមពិនិត្យថាអ្នកបាន Copy តារាងពី Gemini ត្រឹមត្រូវ។</span>';
+      if (dom.btnApplyGeminiResult) dom.btnApplyGeminiResult.disabled = true;
+      return;
+    }
+
+    const colPreview = parsed.headers.slice(0, 5).map(h => escapeHtml(h)).join(' • ');
+    const moreCols = parsed.headers.length > 5 ? ` (+${parsed.headers.length - 5})` : '';
+    const sampleRow = parsed.rows[0];
+    const sampleVals = parsed.headers.slice(0, 3).map(h => escapeHtml(sampleRow[h] || '—')).join(' | ');
+    dom.geminiParsePreview.innerHTML = `
+      <div class="gemini-parse-ok">
+        <strong>✅ ស្គាល់តារាងបាន៖ ${parsed.rows.length} ជួរ × ${parsed.headers.length} ជួរឈរ</strong>
+        <span>ជួរឈរ៖ ${colPreview}${moreCols} • ជួរទី ១៖ ${sampleVals}</span>
+      </div>`;
+    if (dom.btnApplyGeminiResult) dom.btnApplyGeminiResult.disabled = false;
+  }
+
+  function applyParsedTableRows(parsed, { mode = 'replace', autoGroup = false } = {}) {
+    let finalRows = parsed.rows;
+    if (autoGroup) {
+      finalRows = groupDuplicateRecords(finalRows, parsed.headers);
+    }
+
+    mutateState(() => {
+      if (mode === 'append' && state.excelHeaders.length && state.excelRows.length) {
+        const mergedHeaders = [...state.excelHeaders];
+        const usePositional = !parsed.headers.some(h => state.excelHeaders.includes(h));
+        if (!usePositional) {
+          parsed.headers.forEach(h => { if (!mergedHeaders.includes(h)) mergedHeaders.push(h); });
+        }
+        const startLen = state.excelRows.length;
+        finalRows.forEach(r => {
+          const obj = {};
+          mergedHeaders.forEach((h, idx) => {
+            if (usePositional) {
+              const pCol = parsed.headers[idx];
+              obj[h] = pCol ? (r[pCol] ?? '') : '';
+            } else {
+              obj[h] = r[h] ?? '';
+            }
+          });
+          state.excelRows.push(obj);
+        });
+        state.excelHeaders = mergedHeaders;
+        if (!state.selectedRowIndices) state.selectedRowIndices = new Set();
+        for (let i = startLen; i < state.excelRows.length; i++) state.selectedRowIndices.add(i);
+      } else {
+        const prevHeaders = [...(state.excelHeaders || [])];
+        state.excelHeaders = parsed.headers;
+        state.excelRows = finalRows;
+        state.selectedRowIndices = new Set(finalRows.map((_, i) => i));
+        state.currentRecordIndex = 0;
+        state.ticketFilter = 'all';
+        state.modalTabFilter = 'all';
+        state.modalSearchQuery = '';
+        if (dom.modalSearchInput) dom.modalSearchInput.value = '';
+        autoMapPlaceholders(parsed.headers, prevHeaders);
+      }
+      state.hasCustomExcel = true;
+    }, { recordHistory: true, dataUI: false, render: false, save: true, wizard: true });
+
+    dom.excelStatusBadge.textContent = `${state.excelRows.length} Records`;
+    dom.excelStatusBadge.classList.add('active');
+
+    syncFilterControlsUI();
+    updateMergeFieldsList();
+    updatePhotoColumnOptions();
+    updateInspectorForm();
+    renderLayersList();
+    renderExcelTableModal();
+    updateRecordDropdown();
+    setMode('preview');
+
+    return finalRows.length;
+  }
+
+  function handleApplyGeminiResult() {
+    const raw = dom.geminiResultTextarea ? dom.geminiResultTextarea.value : '';
+    if (!raw.trim()) {
+      showToast('សូមបិទភ្ជាប់លទ្ធផលតារាងពី Gemini ជាមុនសិន!', 'warning');
+      return;
+    }
+    const firstRowHeader = dom.geminiFirstRowHeader ? dom.geminiFirstRowHeader.checked : true;
+    const autoGroup = dom.geminiAutoGroupOption ? dom.geminiAutoGroupOption.checked : false;
+    const mode = dom.geminiImportMode ? dom.geminiImportMode.value : 'replace';
+
+    const parsed = parsePastedData(raw, firstRowHeader);
+    if (!parsed || !parsed.rows.length) {
+      showToast('មិនអាចបំបែកតារាងបានទេ សូមពិនិត្យលទ្ធផលម្តងទៀត!', 'warning');
+      return;
+    }
+
+    const appliedCount = applyParsedTableRows(parsed, { mode, autoGroup });
+    if (dom.geminiResultTextarea) dom.geminiResultTextarea.value = '';
+    updateGeminiLivePreview();
+    closeGeminiPdfHelperModal();
+    showToast(
+      `បានបញ្ចូលទិន្នន័យពី Gemini Web ចំនួន ${appliedCount} ជួរ (${parsed.headers.length} ជួរឈរ) រួចរាល់!`,
+      'success',
+      4200
+    );
   }
 
   function handleApplyQuickPaste() {
@@ -3507,6 +5743,7 @@
         if (!state.selectedRowIndices) state.selectedRowIndices = new Set();
         for (let i = startLen; i < state.excelRows.length; i++) state.selectedRowIndices.add(i);
       } else {
+        const prevHeaders = [...(state.excelHeaders || [])];
         state.excelHeaders = parsed.headers;
         state.excelRows = parsed.rows;
         state.selectedRowIndices = new Set(parsed.rows.map((_, i) => i));
@@ -3515,7 +5752,7 @@
         state.modalTabFilter = 'all';
         state.modalSearchQuery = '';
         if (dom.modalSearchInput) dom.modalSearchInput.value = '';
-        autoMapPlaceholders(parsed.headers);
+        autoMapPlaceholders(parsed.headers, prevHeaders);
       }
       state.hasCustomExcel = true;
     }, { recordHistory: true, dataUI: false, render: false, save: true, wizard: true });
@@ -4130,6 +6367,194 @@
       console.error('[Export] Failed:', err);
       showToast('មានបញ្ហាក្នុងការ Export: ' + err.message, 'error', 4500);
     } finally {
+      state.isExportRunning = false;
+      dom.exportModal.classList.add('hidden');
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Poster ➜ FB AutoPoster Bridge (cross-tab postMessage — images only, 1 poster = 1 Post)
+  // ──────────────────────────────────────────────────────────────────────────
+  const AUTOPOSTER_WINDOW_NAME = 'bpg_fb_autoposter';
+
+  function getAutoPosterUrl() {
+    const host = location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') return `http://${host}:9090/`;
+    return 'https://bulk-post.vercel.app/';
+  }
+
+  // Must run synchronously inside the click handler (popup-blocker safe).
+  // Reuses an already-open AutoPoster tab without reloading it when possible.
+  function openAutoPosterWindow(url) {
+    let win = null;
+    try { win = window.open('', AUTOPOSTER_WINDOW_NAME); } catch (_) { win = null; }
+    if (!win) return null;
+    let isBlank = false;
+    try { isBlank = !win.location.href || win.location.href === 'about:blank'; } catch (_) { isBlank = false; }
+    if (isBlank) {
+      try { win.location.href = url; } catch (_) { return window.open(url, AUTOPOSTER_WINDOW_NAME); }
+    }
+    return win;
+  }
+
+  function createAutoPosterChannel(win, origin) {
+    const waiters = [];
+    const onMessage = (e) => {
+      if (e.source !== win || e.origin !== origin) return;
+      const d = e.data;
+      if (!d || d.bpgBridge !== 1) return;
+      for (let i = waiters.length - 1; i >= 0; i--) {
+        if (waiters[i].match(d)) {
+          const w = waiters.splice(i, 1)[0];
+          clearTimeout(w.timer);
+          w.resolve(d);
+        }
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return {
+      send(msg) {
+        try { win.postMessage({ bpgBridge: 1, ...msg }, origin); } catch (_) { /* target not loaded yet */ }
+      },
+      waitFor(match, timeoutMs) {
+        return new Promise((resolve, reject) => {
+          const w = { match, resolve };
+          w.timer = setTimeout(() => {
+            const idx = waiters.indexOf(w);
+            if (idx >= 0) waiters.splice(idx, 1);
+            reject(new Error('timeout'));
+          }, timeoutMs);
+          waiters.push(w);
+        });
+      },
+      close() {
+        window.removeEventListener('message', onMessage);
+        waiters.forEach(w => clearTimeout(w.timer));
+        waiters.length = 0;
+      }
+    };
+  }
+
+  async function waitForAutoPosterReady(win, channel, url) {
+    const startedAt = Date.now();
+    let renavigated = false;
+    while (Date.now() - startedAt < 45000) {
+      if (state.cancelExport) throw new Error('cancelled');
+      if (win.closed) throw new Error('closed');
+      channel.send({ type: 'PING' });
+      try {
+        await channel.waitFor(d => d.type === 'READY', 700);
+        return;
+      } catch (_) { /* keep pinging */ }
+      // Reused tab may have navigated elsewhere — reload AutoPoster once
+      if (!renavigated && Date.now() - startedAt > 10000) {
+        renavigated = true;
+        try { win.location.href = url; } catch (_) {}
+      }
+    }
+    throw new Error('timeout');
+  }
+
+  async function sendPostersToAutoPoster() {
+    const rows = state.pendingExportRows || [];
+    if (!rows.length || state.isExportRunning) return;
+
+    const url = getAutoPosterUrl();
+    const origin = new URL(url).origin;
+    const win = openAutoPosterWindow(url);
+    if (!win) {
+      showToast('Browser បានបិទ Popup — សូមអនុញ្ញាត Popup សម្រាប់គេហទំព័រនេះ រួចចុចម្តងទៀត!', 'error', 5000);
+      return;
+    }
+
+    const total = rows.length;
+    const sessionId = 'bpg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const channel = createAutoPosterChannel(win, origin);
+
+    state.cancelExport = false;
+    state.isExportRunning = true;
+    dom.exportConfigStep.classList.add('hidden');
+    dom.exportProgressStep.classList.remove('hidden');
+    dom.exportProgressBar.style.width = '0%';
+    if (dom.exportModalTitle) {
+      dom.exportModalTitle.innerHTML = `<i data-lucide="send"></i> បាញ់ ${total} Poster${total > 1 ? 's' : ''} ទៅ FB AutoPoster…`;
+      if (window.lucide) lucide.createIcons();
+    }
+    dom.exportStatusText.textContent = 'កំពុងបើក FB AutoPoster និងរង់ចាំការតភ្ជាប់…';
+
+    let batchStarted = false;
+    try {
+      await waitForAutoPosterReady(win, channel, url);
+
+      const bridgeHeaders = Array.isArray(state.excelHeaders) ? state.excelHeaders.map(h => String(h)) : [];
+      const { nameHeader: bridgeNameHeader } = detectNameAndTicketHeaders(bridgeHeaders);
+      channel.send({ type: 'BATCH_START', sessionId, total, headers: bridgeHeaders, nameHeader: bridgeNameHeader || '' });
+      batchStarted = true;
+
+      const off = document.createElement('canvas');
+      off.width  = state.templateWidth;
+      off.height = state.templateHeight;
+      const offCtx = off.getContext('2d');
+
+      for (let i = 0; i < total; i++) {
+        if (state.cancelExport) throw new Error('cancelled');
+        if (win.closed) throw new Error('closed');
+
+        const row = rows[i];
+        await preloadRowPhotos(row);
+        renderCanvas(offCtx, row, true);
+        const blob = await new Promise(res => off.toBlob(res, 'image/jpeg', 0.95));
+        if (!blob) throw new Error('render_failed');
+        const name = row
+          ? generateExportFilename(row, i, state.excelHeaders, 'jpeg')
+          : 'poster_template.jpg';
+
+        const ackPromise = channel.waitFor(d => d.type === 'ACK' && d.sessionId === sessionId && d.index === i, 30000);
+        // Row data (Excel columns) → lets AutoPoster auto-build thank-you captions
+        const fields = {};
+        if (row && typeof row === 'object') {
+          const keys = bridgeHeaders.length ? bridgeHeaders : Object.keys(row);
+          keys.forEach(h => {
+            const v = row[h];
+            if (v !== undefined && v !== null && typeof v !== 'object') fields[String(h)] = String(v).trim();
+          });
+        }
+        channel.send({ type: 'IMAGE', sessionId, index: i, name, blob, fields, nameHeader: bridgeNameHeader || '' });
+        const ack = await ackPromise;
+        if (ack.ok === false) throw new Error(ack.error || 'rejected');
+
+        const pct = Math.round(((i + 1) / total) * 100);
+        dom.exportProgressBar.style.width = pct + '%';
+        dom.exportStatusText.textContent = `កំពុងបាញ់ Poster ${i + 1} / ${total} (${name})…`;
+      }
+
+      dom.exportStatusText.textContent = 'កំពុងបង្កើត Posts នៅក្នុង FB AutoPoster…';
+      const donePromise = channel.waitFor(d => d.type === 'DONE' && d.sessionId === sessionId, 30000);
+      channel.send({ type: 'BATCH_END', sessionId });
+      const done = await donePromise;
+      batchStarted = false;
+
+      state.hasExportedOnce = true;
+      updateStepWizard();
+      scheduleSaveState();
+      showToast(`បាញ់ Poster ${done.added} សន្លឹកទៅ FB AutoPoster ជោគជ័យ — សូមមើលផ្ទាំង AutoPoster!`, 'success', 5000);
+      try { win.focus(); } catch (_) {}
+    } catch (err) {
+      if (batchStarted) channel.send({ type: 'BATCH_ABORT', sessionId });
+      const code = err && err.message;
+      const messages = {
+        cancelled: 'បានបោះបង់ការបាញ់ទៅ FB AutoPoster (មិនបានបន្ថែម Post ណាមួយទេ)',
+        closed: 'ផ្ទាំង FB AutoPoster ត្រូវបានបិទ — សូមចុចបាញ់ម្តងទៀត',
+        timeout: 'មិនអាចតភ្ជាប់ទៅ FB AutoPoster បានទេ (អស់ពេលរង់ចាំ) — សូមពិនិត្យ Internet ឬបិទផ្ទាំង AutoPoster រួចសាកម្តងទៀត',
+        invalid_session: 'ផ្ទាំង FB AutoPoster ត្រូវបាន Reload ពេលកំពុងបាញ់ — សូមចុចបាញ់ម្តងទៀត',
+        invalid_image: 'រូបភាព Poster ធំពេក ឬមិនត្រឹមត្រូវ (លើស 25MB)',
+        decode_failed: 'FB AutoPoster មិនអាចអានរូបភាព Poster បានទេ',
+        render_failed: 'មិនអាចបង្កើតរូបភាព Poster បានទេ'
+      };
+      console.error('[AutoPoster Bridge] Failed:', err);
+      showToast(messages[code] || ('មានបញ្ហាក្នុងការបាញ់ទៅ FB AutoPoster: ' + code), code === 'cancelled' ? 'info' : 'error', 5000);
+    } finally {
+      channel.close();
       state.isExportRunning = false;
       dom.exportModal.classList.add('hidden');
     }
